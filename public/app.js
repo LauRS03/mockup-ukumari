@@ -533,7 +533,7 @@
       <p class="muted" style="margin:6px 0 0;line-height:1.5">Guías del Oso Andino · ${esc(CFG.areaProtegida)}. Primero completa la ficha y elige tu rol: según el rol verás las preguntas para visitantes o para guías.</p>
       <form id="form-encuesta" novalidate style="display:flex;flex-direction:column;gap:20px;margin-top:24px">
         <section class="tarjeta form-seccion">
-          <h2>Sección A. Ficha de trazabilidad y evidencia</h2>
+          <h2>Sección A. Ficha de trazabilidad</h2>
           <p class="small muted" style="margin:6px 0 0">Diligenciar antes de iniciar para garantizar respaldo verificable de cada aplicación.</p>
           <div class="form-fila">
             <div class="campo"><span>ID encuesta / código</span><div class="valor-fijo">${esc(CFG.encuestaPrefijo)}____ <span class="small muted">(se asigna al enviar)</span></div></div>
