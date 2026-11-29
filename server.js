@@ -48,9 +48,18 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '10kb' }));
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: config.produccion ? '1h' : 0 }));
-app.get('/shared/calc.js', (req, res) => res.sendFile(path.join(__dirname, 'shared', 'calc.js')));
-app.get('/shared/encuesta.js', (req, res) => res.sendFile(path.join(__dirname, 'shared', 'encuesta.js')));
+// HTML, JS y CSS se revalidan en cada visita (ETag → 304) para que cada despliegue se vea de inmediato.
+const SIN_CACHE = 'no-cache';
+app.use(express.static(path.join(__dirname, 'public'), {
+  cacheControl: false,
+  setHeaders(res, archivo) {
+    const imagen = /\.(jpe?g|png|webp|gif|svg|ico)$/i.test(archivo);
+    res.setHeader('Cache-Control', imagen && config.produccion ? 'public, max-age=3600' : SIN_CACHE);
+  }
+}));
+const compartido = (nombre) => (req, res) => res.sendFile(path.join(__dirname, 'shared', nombre), { cacheControl: false, headers: { 'Cache-Control': SIN_CACHE } });
+app.get('/shared/calc.js', compartido('calc.js'));
+app.get('/shared/encuesta.js', compartido('encuesta.js'));
 
 app.get('/api/config', (req, res) => res.json(pub));
 
