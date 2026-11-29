@@ -201,7 +201,8 @@
           "estrellas": 4,
           "texto": "Excelente guía. El recorrido fue exigente para los niños, pero él supo ajustar el ritmo."
         }
-      ]
+      ],
+      "procedencia": "Vive en una vereda de Fómeque, dentro del área del parque, cerca del sector Monterredondo. Recorre estos senderos desde niño."
     },
     {
       "id": "g2",
@@ -240,7 +241,8 @@
           "estrellas": 4,
           "texto": "Muy amable y paciente. Me hubiera gustado que el recorrido durara un poco más."
         }
-      ]
+      ],
+      "procedencia": "Vive en una vereda de Guasca, a unos 15 minutos del sector Siecha. Su familia ha habitado el páramo por tres generaciones."
     },
     {
       "id": "g3",
@@ -279,7 +281,8 @@
           "estrellas": 5,
           "texto": "Ideal si te gusta la fotografía de fauna. Sabe dónde y cuándo mirar."
         }
-      ]
+      ],
+      "procedencia": "Vive en San Juanito (Meta), municipio vecino del parque, junto al sector La Paila."
     },
     {
       "id": "g5",
@@ -318,7 +321,8 @@
           "estrellas": 4,
           "texto": "Muy buena experiencia con un grupo grande. Mantuvo a todos juntos y seguros."
         }
-      ]
+      ],
+      "procedencia": "Vive en una finca de La Calera, en el límite del parque, a 20 minutos del sector Palacio."
     },
     {
       "id": "g6",
@@ -357,7 +361,8 @@
           "estrellas": 5,
           "texto": "Nos ayudó cuando una compañera se torció el tobillo. Muy profesional."
         }
-      ]
+      ],
+      "procedencia": "Vive en una vereda de Guasca, cerca del puesto de control Piedras Gordas."
     },
     {
       "id": "g4",
@@ -399,7 +404,8 @@
           "estrellas": 5,
           "texto": "Very knowledgeable about the páramo ecosystem. Highly recommended."
         }
-      ]
+      ],
+      "procedencia": "Vive en Bogotá. Viene al parque por temporadas con una agencia aliada."
     },
     {
       "id": "g7",
@@ -440,7 +446,8 @@
           "estrellas": 4,
           "texto": "Puntual y organizado. Recorrido agradable."
         }
-      ]
+      ],
+      "procedencia": "Vive en Medellín (Antioquia). Trabaja como guía profesional en varios parques del país."
     }
   ],
   "experiencias": [

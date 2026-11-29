@@ -32,6 +32,7 @@
     filtro: 'Todas',
     idioma: 'Español',
     abiertos: [],
+    infos: [],
     resp: { nombre: '', documento: '', correo: '', telefono: '' },
     acepta: false,
     autoriza: false,
@@ -50,6 +51,7 @@
   } catch { /* sin almacenamiento */ }
   if (!state.enc || typeof state.enc !== 'object' || !state.enc.resp) state.enc = encVacia();
   if (!Array.isArray(state.abiertos)) state.abiertos = [];
+  if (!Array.isArray(state.infos)) state.infos = [];
   if (!CFG.fechas[state.d]) state.d = CFG.fechaPorDefecto;
   if (!CFG.guias.some((g) => g.id === state.sel)) state.sel = inicial.sel;
   if (!CFG.rutas.some((r) => r.id === state.ruta)) state.ruta = inicial.ruta;
@@ -101,7 +103,25 @@
     if (r.estado === 'llena' || r.cupos <= 0) return { txt: 'Cupo lleno', cls: 'apagado' };
     return { txt: `${r.cupos} cupos`, cls: r.cupos < 10 ? 'aviso' : 'ok' };
   }
-  const etiquetaGuia = (g) => `<span class="etiqueta ${g.externo ? 'aviso' : 'ok'}">${g.externo ? 'GUÍA EXTERNO' : 'GUÍA LOCAL'}</span>`;
+  // ctx distingue dónde se abre la información (lista de guías o formulario) para no abrir ambas a la vez.
+  const etiquetaGuia = (g, ctx) => {
+    const tag = `<span class="etiqueta ${g.externo ? 'aviso' : 'ok'}">${g.externo ? 'GUÍA EXTERNO' : 'GUÍA LOCAL'}</span>`;
+    if (!ctx || !g.procedencia) return tag;
+    const id = `${ctx}-${g.id}`;
+    const on = state.infos.includes(id);
+    return `${tag}<button type="button" class="info-btn" data-action="info" data-id="${esc(id)}" data-k="info-${esc(id)}" aria-expanded="${on}" aria-controls="info-${esc(id)}" title="¿Qué significa?" aria-label="Qué significa ${g.externo ? 'guía externo' : 'guía local'} y de dónde es ${esc(g.nombre)}">i</button>`;
+  };
+  const infoGuia = (g, ctx) => {
+    const id = `${ctx}-${g.id}`;
+    if (!g.procedencia || !state.infos.includes(id)) return '';
+    return `<div class="info-guia ${g.externo ? 'externo' : 'local'}" id="info-${esc(id)}">
+      <b>${g.externo ? 'Guía externo: viene de fuera del territorio.' : 'Guía local: vive en el parque o en un sector cercano.'}</b>
+      <p>${esc(g.procedencia)}</p>
+      <p class="small">${g.externo
+        ? `Está autorizado por Parques dentro del 20 % de cupo para guías externos. Si lo eliges, se suma un ${T.recargoPct} % sobre la guianza que va al fondo de conservación del oso andino.`
+        : 'Es parte de la comunidad y tiene certificación de ecoturismo comunitario. Lo que pagas por la guianza llega directo a su organización.'}</p>
+    </div>`;
+  };
   const metaGuia = (g) => [g.organizacion, g.certificacion, g.idiomas.join(' / ')].join(' · ');
   const estrellas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
   const calificacion = (g) => (g.calificacion
@@ -320,7 +340,8 @@
                 return `<div class="tarjeta guia" data-elegido="${on}">
                   <img class="avatar${x.externo ? ' externo' : ''}" src="${esc(x.foto)}" alt="Foto de ${esc(x.nombre)}" loading="lazy">
                   <div class="guia-info">
-                    <div class="guia-nombre"><span class="h">${esc(x.nombre)}</span>${etiquetaGuia(x)}</div>
+                    <div class="guia-nombre"><span class="h">${esc(x.nombre)}</span>${etiquetaGuia(x, 'lista')}</div>
+                    ${infoGuia(x, 'lista')}
                     ${calificacion(x)}
                     <div class="guia-rol">${esc(x.rol)}</div>
                     <div class="guia-meta">${esc(metaGuia(x))}</div>
@@ -417,7 +438,7 @@
             <h2>Tu guía</h2>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:14px">
               <img class="avatar${g.externo ? ' externo' : ''}" src="${esc(g.foto)}" alt="Foto de ${esc(g.nombre)}">
-              <div class="guia-info"><div class="guia-nombre"><span class="h">${esc(g.nombre)}</span>${etiquetaGuia(g)}</div>${calificacion(g)}<div class="guia-rol">${esc(g.rol)}</div></div>
+              <div class="guia-info"><div class="guia-nombre"><span class="h">${esc(g.nombre)}</span>${etiquetaGuia(g, 'reserva')}</div>${infoGuia(g, 'reserva')}${calificacion(g)}<div class="guia-rol">${esc(g.rol)}</div></div>
               <button type="button" class="btn btn-borde" data-action="cambiar-guia" data-k="cambiar-guia">Cambiar guía</button>
             </div>
             <p style="font-size:14px;line-height:1.5;color:var(--texto3);margin:12px 0 0">${g.externo ? `Guía externo autorizado por Parques dentro del 20 % de cupo. Se suma un recargo del ${T.recargoPct} % sobre la tarifa de guianza, que se registra aparte para conservación.` : 'Guía comunitario con certificación de ecoturismo comunitario. El pago llega directo a la organización, sin intermediarios.'}</p>
@@ -707,6 +728,10 @@
       case 'idioma': return setState({ idioma: el.dataset.valor });
       case 'ruta': return ir('ruta', { ruta: el.dataset.id });
       case 'guia': return setState({ sel: el.dataset.id });
+      case 'info': {
+        const id = el.dataset.id;
+        return setState({ infos: state.infos.includes(id) ? state.infos.filter((x) => x !== id) : [...state.infos, id] });
+      }
       case 'comentarios': {
         const id = el.dataset.id;
         return setState({ abiertos: state.abiertos.includes(id) ? state.abiertos.filter((x) => x !== id) : [...state.abiertos, id] });
