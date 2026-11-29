@@ -1,0 +1,379 @@
+# Guías del Oso Andino · PNN Chingaza
+
+Plataforma de reservas de ecoturismo comunitario para el Parque Nacional Natural Chingaza. El visitante elige ruta, fecha y guía (local o externo), indica quiénes van y si entran con vehículo, y reserva. Cada reserva se guarda como una fila en un **Google Sheet**.
+
+- **Stack:** Node.js 22 + Express 5, HTML/CSS/JS sin framework.
+- **Despliegue:** Heroku (`Procfile` incluido).
+- **Configuración:** variables de entorno (`.env` en local, *Config Vars* en Heroku).
+
+Esta guía explica cómo dejar la página funcionando: primero en tu computador y después publicada.
+
+---
+
+## Índice
+
+1. [Requisitos](#1-requisitos)
+2. [Correrla en tu computador (5 minutos)](#2-correrla-en-tu-computador)
+3. [Conectar Google Sheets](#3-conectar-google-sheets)
+4. [Variables de entorno (.env)](#4-variables-de-entorno-env)
+5. [Editar rutas, guías y experiencias](#5-editar-rutas-guías-y-experiencias)
+6. [Publicar en Heroku](#6-publicar-en-heroku)
+7. [Antes de abrirla al público](#7-antes-de-abrirla-al-público)
+8. [Cómo está hecha](#8-cómo-está-hecha)
+9. [Problemas comunes](#9-problemas-comunes)
+10. [Pendientes y fuera de alcance](#10-pendientes-y-fuera-de-alcance)
+
+---
+
+## 1. Requisitos
+
+| Herramienta | Para qué | Dónde |
+|---|---|---|
+| Node.js 22 (LTS) | Correr el servidor | https://nodejs.org |
+| Git | Versionar y subir a Heroku | https://git-scm.com |
+| Cuenta de Google | La hoja de reservas y la cuenta de servicio | — |
+| Cuenta de Heroku + Heroku CLI | Publicar la página (de pago) | https://devcenter.heroku.com/articles/heroku-cli |
+
+Comprueba que Node esté instalado:
+
+```powershell
+node -v
+```
+
+---
+
+## 2. Correrla en tu computador
+
+```powershell
+cd D:\mockup-ukumari
+```
+
+```powershell
+npm install
+```
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```powershell
+npm start
+```
+
+Abre http://localhost:3000.
+
+Sin las variables de Google la app arranca en **modo demo**: todo el flujo funciona, pero las reservas solo se imprimen en la consola (sin los datos personales). Así puedes probarla antes de configurar la hoja.
+
+Otros comandos:
+
+- `npm run dev`: reinicia el servidor solo cuando cambias un archivo del servidor.
+- `npm test`: verifica el cálculo de tarifas (5 adultos con guía local = $305.000; con guía externo = $329.000) y el orden de la balanza de rotación.
+
+---
+
+## 3. Conectar Google Sheets
+
+Esto hace que cada reserva quede como una fila en una hoja de cálculo.
+
+### 3.1 Crear la cuenta de servicio en Google Cloud
+
+1. Entra a https://console.cloud.google.com y crea un proyecto (por ejemplo `guias-oso-andino`).
+2. Menú **APIs y servicios → Biblioteca**, busca **Google Sheets API** y pulsa **Habilitar**.
+3. Menú **APIs y servicios → Credenciales → Crear credenciales → Cuenta de servicio**. Ponle un nombre (por ejemplo `reservas`) y termina. No necesita roles.
+4. Abre la cuenta creada, pestaña **Claves → Agregar clave → Crear clave nueva → JSON**. Se descarga un archivo `.json`.
+5. Copia el correo de la cuenta de servicio. Tiene esta forma: `reservas@guias-oso-andino.iam.gserviceaccount.com`.
+
+> **El archivo JSON es una contraseña.** No lo subas al repositorio, no lo mandes por chat ni por correo. Guárdalo fuera de la carpeta del proyecto. El `.gitignore` ya bloquea `.env`, `*service-account*.json`, `credenciales*.json` y `llave*.json` por si acaso.
+
+### 3.2 Crear y compartir la hoja
+
+1. Crea un Google Sheet nuevo (por ejemplo "Reservas Guías del Oso Andino").
+2. Pulsa **Compartir**, pega el correo de la cuenta de servicio y dale permiso de **Editor**. Desmarca "Notificar".
+3. Copia el ID de la hoja desde la URL:
+   `https://docs.google.com/spreadsheets/d/`**`1AbC...xyz`**`/edit`
+
+No necesitas crear columnas: la primera vez que llega una reserva, la app crea la pestaña `Reservas` (o la que definas en `GOOGLE_SHEET_TAB`) y escribe los encabezados.
+
+### 3.3 Convertir la llave a base64
+
+La llave se guarda en una sola variable, codificada en base64, para que no tenga saltos de línea.
+
+PowerShell (Windows):
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\ruta\a\tu-llave.json")) | Set-Clipboard
+```
+
+Eso deja el texto copiado en el portapapeles. En macOS/Linux: `base64 -w0 tu-llave.json` (en macOS, `base64 -i tu-llave.json`).
+
+### 3.4 Llenar el `.env`
+
+```dotenv
+GOOGLE_SHEET_ID=1AbC...xyz
+GOOGLE_SHEET_TAB=Reservas
+GOOGLE_SERVICE_ACCOUNT_JSON=eyJ0eXBlIjoic2VydmljZV9hY2NvdW50Ii...
+```
+
+Reinicia (`npm start`). La consola ya no muestra el aviso de modo demo. Puedes confirmarlo en http://localhost:3000/api/salud, que debe responder `"almacen":"google-sheets"`.
+
+Haz una reserva de prueba y revisa la hoja.
+
+### 3.5 Columnas que se guardan
+
+Una fila por reserva:
+
+| Columna | Ejemplo |
+|---|---|
+| Fecha y hora de registro | 2026-11-29 10:08 |
+| N.º de reserva | 1000 |
+| Fecha de visita | 2026-12-12 |
+| Ruta | Lagunas de Siecha |
+| Jóvenes (5–25) · Adultos (25–62) · Extranjeros · Exentos | 0 · 5 · 0 · 0 |
+| Total de personas | 5 |
+| Vehículo | Sin vehículo |
+| Guía elegido · Tipo de guía | Carlos Romero · Local |
+| Ingreso · Póliza · Guianza · Recargo conservación · Total | 145000 · 40000 · 120000 · 0 · 305000 |
+| Vehículo (tarifa) · Guías asignados | 0 · 1 |
+| Organización que recibe la guianza | Asociación Suasie |
+| Modo | Pago simulado / Solicitud |
+| Responsable · Documento · Correo · Teléfono | (si `PEDIR_DATOS_RESPONSABLE=true`) |
+| Autorización de datos (Ley 1581) | Sí |
+
+Las 17 primeras columnas son las del handoff; las demás se agregaron al final para no romper ese orden.
+
+El **número de reserva** es el mayor de la columna B más 1. Si la hoja está vacía empieza en `RESERVA_NUMERO_INICIAL`.
+
+**Los montos los calcula el servidor**, no el navegador. Aunque alguien manipule la página, en la hoja queda el valor correcto según las tarifas del `.env`.
+
+---
+
+## 4. Variables de entorno (.env)
+
+Todas están en [`.env.example`](.env.example) con comentarios. Si una variable queda vacía se usa el valor por defecto.
+
+### Servidor y Google
+
+| Variable | Por defecto | Qué hace |
+|---|---|---|
+| `PORT` | `3000` | Puerto local. En Heroku **no** la definas, Heroku la pone. |
+| `NODE_ENV` | `development` | En `production` fuerza HTTPS y **rechaza reservas** si Google no está configurado (para no perderlas). Heroku ya la pone en `production`. |
+| `GOOGLE_SHEET_ID` | vacío | ID de la hoja. |
+| `GOOGLE_SHEET_TAB` | `Reservas` | Pestaña donde se escriben las filas. Se crea si no existe. |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | vacío | Llave de la cuenta de servicio en base64 (o el JSON tal cual). |
+| `RESERVA_NUMERO_INICIAL` | `1000` | Primer número de reserva. |
+| `ZONA_HORARIA` | `America/Bogota` | Para la fecha y hora de registro. |
+
+### Comportamiento
+
+| Variable | Por defecto | Qué hace |
+|---|---|---|
+| `MODO_RESERVA` | `pago_simulado` | `pago_simulado`: botón "Pagar con PSE" (no cobra). `solicitud`: botón "Enviar solicitud de reserva" y textos de "Parques te contactará". Ver pregunta abierta 3 del handoff. |
+| `PEDIR_DATOS_RESPONSABLE` | `true` | Pide nombre, cédula/NIT, correo y teléfono, con casilla de autorización de datos (Ley 1581 de 2012). En `false` no pide ni guarda datos personales. |
+| `MOSTRAR_AVISO_EJEMPLO` | `true` | Muestra "datos de ejemplo", "pago simulado", etc. Ponlo en `false` cuando los datos sean reales. |
+
+### Área, fechas y catálogo
+
+| Variable | Por defecto | Qué hace |
+|---|---|---|
+| `AREA_PROTEGIDA` | `PNN Chingaza` | Nombre que aparece en la página. |
+| `CATALOGO_PATH` | `data/catalogo.json` | Archivo con rutas, guías y experiencias (ver sección 5). |
+| `FECHAS_DISPONIBLES` | 5, 6, 12, 13, 19 y 20 dic 2026 | Fechas ofrecidas, `AAAA-MM-DD` separadas por coma. |
+| `FECHA_POR_DEFECTO` | `2026-12-12` | Fecha seleccionada al abrir. |
+
+### Tarifas (COP)
+
+| Variable | Por defecto | Fuente |
+|---|---|---|
+| `TARIFA_JOVENES` | `24500` | Parques (5 a 25 años, nacional/residente/CAN) |
+| `TARIFA_ADULTOS` | `29000` | Parques (25 a 62 años) |
+| `TARIFA_EXTRANJEROS` | `78500` | Parques |
+| `TARIFA_EXENTOS` | `0` | Parques (menores de 5 y mayores de 62) |
+| `TARIFA_AUTOMOVIL` / `TARIFA_VAN` / `TARIFA_BUS` | `21000` / `54000` / `113000` | Parques |
+| `TARIFA_GUIANZA` | `120000` | **Ejemplo.** Tarifa por grupo. |
+| `GUIANZA_POR_GUIA` | `false` | Si `true`, la guianza se cobra por cada guía (grupos de más de 10). |
+| `POLIZA_POR_PERSONA` | `8000` | **Ejemplo.** No hay convenio todavía. |
+| `RECARGO_EXTERNO_PORCENTAJE` | `20` | Recargo de conservación sobre la guianza si el guía es externo. |
+| `MAX_PERSONAS_POR_GUIA` | `10` | Define cuántos guías se asignan. |
+| `MAX_PERSONAS_POR_CATEGORIA` | `40` | Tope por rango de edad en una reserva. |
+
+Fórmula (en [`shared/calc.js`](shared/calc.js), la usan el navegador y el servidor):
+
+```
+ingreso   = Σ (tarifa de categoría × personas)
+póliza    = personas × POLIZA_POR_PERSONA
+vehículo  = tarifa del vehículo elegido
+guianza   = TARIFA_GUIANZA (× guías si GUIANZA_POR_GUIA=true)
+recargo   = guía externo ? guianza × RECARGO_EXTERNO_PORCENTAJE / 100 : 0
+total     = ingreso + póliza + vehículo + guianza + recargo
+guías     = ceil(personas / MAX_PERSONAS_POR_GUIA)
+```
+
+### Horarios y contacto
+
+`HORARIO_INGRESO_PASADIA`, `HORARIO_INGRESO_CAMPING`, `HORARIO_SALIDA`, `CONTACTO_CELULAR`, `CONTACTO_CORREO`. Se muestran en el buscador, la confirmación y el pie de página.
+
+> Después de cambiar el `.env` hay que **reiniciar** el servidor. En Heroku, `heroku config:set` reinicia la app automáticamente.
+
+---
+
+## 5. Editar rutas, guías y experiencias
+
+Los datos con estructura (listas) están en [`data/catalogo.json`](data/catalogo.json), porque no caben bien en variables de entorno. Para usar otro archivo, cambia `CATALOGO_PATH`.
+
+**Rutas** (`rutas`): cada una tiene `id` (va en la URL, sin espacios), `nombre`, `img`, sector, municipio, `puntoControl` (o `null` si falta confirmarlo con Parques), dificultad, tiempo, distancia, actividades, reglas extra y:
+
+- `estado`: `abierta`, `llena` o `suspendida`. Solo las `abierta` con `cupos > 0` se pueden reservar.
+- `cupos` / `capacidad`: cupos libres y totales (hoy son de ejemplo y no cambian con la fecha).
+
+**Guías** (`guias`): `externo: true/false` decide la etiqueta "GUÍA LOCAL" / "GUÍA EXTERNO" y el recargo. `servicios` es el número de servicios del mes: la página los ordena con la **balanza de rotación** (primero los locales con menos servicios, después los externos). `idiomas` alimenta el filtro Español / English. `organizacion` es quien recibe el pago de la guianza.
+
+**Experiencias** (`experiencias`): `nueva: true` muestra "Nueva · en evaluación" y no se puede reservar (regla 1 del handoff). `ruta` es el `id` de la ruta que se abre al pulsarla (`null` = solo informativa).
+
+Las imágenes van en `public/img/` y se referencian como `/img/nombre.jpg`.
+
+---
+
+## 6. Publicar en Heroku
+
+> Heroku no tiene plan gratuito. Revisa los planes y precios vigentes antes de crear la app; para empezar alcanza el dyno más pequeño.
+
+Desde la carpeta del proyecto:
+
+```powershell
+heroku login
+```
+
+```powershell
+heroku create nombre-de-tu-app
+```
+
+Configura las variables. Como mínimo las de Google; el resto solo si cambian respecto al valor por defecto:
+
+```powershell
+heroku config:set GOOGLE_SHEET_ID=1AbC...xyz GOOGLE_SHEET_TAB=Reservas
+```
+
+```powershell
+heroku config:set GOOGLE_SERVICE_ACCOUNT_JSON=([Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\ruta\a\tu-llave.json")))
+```
+
+```powershell
+heroku config:set MODO_RESERVA=pago_simulado MOSTRAR_AVISO_EJEMPLO=true
+```
+
+Sube el código (la rama de este repositorio es `main`):
+
+```powershell
+git add .
+```
+
+```powershell
+git commit -m "Primera versión de la plataforma de reservas"
+```
+
+```powershell
+git push heroku main
+```
+
+```powershell
+heroku open
+```
+
+Notas:
+
+- **No** definas `PORT` en Heroku.
+- `.env` **no se sube** (está en `.gitignore`). En Heroku las variables viven en *Settings → Config Vars* o en `heroku config`.
+- El disco de Heroku se borra en cada reinicio: por eso las reservas viven en la hoja y no en archivos.
+- El dominio `nombre-de-tu-app.herokuapp.com` ya trae HTTPS, y la app redirige HTTP → HTTPS en producción.
+- Ver errores en vivo: `heroku logs --tail`.
+- Comprobar la conexión con la hoja: `https://nombre-de-tu-app.herokuapp.com/api/salud` debe decir `"almacen":"google-sheets"`.
+- Dominio propio: `heroku domains:add www.tudominio.co` y crea el CNAME que te indique Heroku.
+
+---
+
+## 7. Antes de abrirla al público
+
+Lista de verificación tomada del handoff:
+
+- [x] **Fotos de guías** (`public/img/carlos.jpg`, `marleny.jpg`, `jhon.jpg`, `wilson.jpg`, `edgar.jpg`, `daniel.jpg`, `camilo.jpg`): ya no son de personas reales; son recortes de una foto grupal generada con IA. Siguen siendo marcadores: cuando existan los guías reales, usar sus fotos con su autorización. Para cambiar una, reemplaza el archivo por un retrato cuadrado (256 × 256 px basta) con la cara centrada, porque se muestra en círculo.
+- [x] **`public/img/laguna_seca.jpg`**: se recortó la franja inferior donde estaba el logo de Yataros Adventures. Confirmar igual los derechos de uso de la foto.
+- [ ] Confirmar los derechos de uso de las demás fotos.
+- [ ] Reemplazar en `data/catalogo.json` los guías, cupos, servicios del mes y asignación a organizaciones (todos inventados).
+- [ ] Confirmar con Parques: punto de inducción de cada ruta (Suasie y Laguna Seca están "por confirmar"; La Paila y Piedras Gordas están marcados `porConfirmar`), datos de Chuza, tarifa de guianza y convenio de póliza.
+- [ ] Ajustar `TARIFA_GUIANZA` y `POLIZA_POR_PERSONA` con valores reales.
+- [ ] Decidir `MODO_RESERVA` (pago simulado o solicitud) y poner `MOSTRAR_AVISO_EJEMPLO=false` cuando los datos sean reales.
+- [ ] Si se piden datos personales, publicar la política de tratamiento de datos (Ley 1581 de 2012) y limitar quién tiene acceso a la hoja.
+
+---
+
+## 8. Cómo está hecha
+
+```
+/
+├─ server.js            Express: archivos estáticos + API
+├─ config.js            Lee el .env y el catálogo; arma la balanza de rotación
+├─ shared/calc.js       Cálculo del total (lo usan navegador y servidor)
+├─ lib/sheets.js        Escritura en Google Sheets (y modo demo)
+├─ data/catalogo.json   Rutas, guías y experiencias (ejemplo)
+├─ public/
+│  ├─ index.html
+│  ├─ styles.css        Paleta y tipografías del mockup, responsive
+│  ├─ app.js            Estado único y pantallas: inicio → ruta → reserva → confirmación
+│  └─ img/
+├─ test/calc.test.js
+├─ .env.example
+├─ Procfile             web: node server.js
+└─ package.json
+```
+
+**API**
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| `GET` | `/api/config` | Configuración pública: tarifas, fechas, rutas, guías ordenados por turno. Nunca incluye las llaves de Google. |
+| `POST` | `/api/reservas` | Valida, recalcula el total y agrega la fila. Responde `{ numero, calculo }`. Límite: 20 envíos cada 10 minutos por IP. |
+| `GET` | `/api/salud` | `{ ok, almacen }` para revisar si está conectada a la hoja. |
+
+**Navegación:** el estado del visitante vive en un solo objeto (`step`, fecha, personas por categoría, vehículo, guía, ruta), como en el prototipo. Cada pantalla tiene su URL (`#/`, `#/ruta/siecha`, `#/reserva`, `#/confirmacion`), así que el botón Atrás del navegador funciona. El estado se guarda en `sessionStorage` (se borra al cerrar la pestaña); los datos personales se borran apenas se confirma la reserva.
+
+**Diferencias con el mockup:**
+
+- Todas las rutas tienen su página de detalle (el mockup solo tenía Lagunas de Siecha). Las rutas llenas o suspendidas se pueden ver pero no reservar.
+- Los filtros por dificultad y por idioma del guía funcionan.
+- Las experiencias "en evaluación" no se pueden reservar.
+- En el menú se quitaron "Mi reserva" e "Ingresar" porque el inicio de sesión está fuera de alcance; se reemplazaron por enlaces a las secciones.
+- La casilla de condiciones empieza desmarcada (el visitante debe aceptarla) y se agregó la de autorización de datos.
+- La confirmación no dice que se envió un correo, porque el envío todavía no existe.
+
+---
+
+## 9. Problemas comunes
+
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| La consola dice "modo demo" | `GOOGLE_SHEET_ID` o `GOOGLE_SERVICE_ACCOUNT_JSON` vacíos | Revisa el `.env` (o `heroku config`) y reinicia. |
+| "No pudimos registrar tu reserva" | Error al escribir en la hoja | Mira la consola o `heroku logs --tail`. |
+| Error `The caller does not have permission` | La hoja no está compartida con la cuenta de servicio | Compártela como **Editor** con el correo `...iam.gserviceaccount.com`. |
+| Error `Google Sheets API has not been used in project...` | La API no está habilitada | Habilita **Google Sheets API** en ese proyecto de Google Cloud. |
+| `GOOGLE_SERVICE_ACCOUNT_JSON no es un JSON válido` | Base64 incompleto o con saltos de línea | Vuelve a generarlo con el comando de la sección 3.3. |
+| `Requested entity was not found` | `GOOGLE_SHEET_ID` equivocado | Copia solo la parte entre `/d/` y `/edit`. |
+| "El servicio de reservas no está configurado" | Producción sin Google configurado | Es intencional, para no perder reservas. Configura las variables. |
+| `La variable X debe ser un número` | Valor no numérico en el `.env` | Usa solo dígitos, sin `$` ni puntos (`120000`). |
+| `Fecha inválida en FECHAS_DISPONIBLES` | Formato incorrecto | Usa `AAAA-MM-DD,AAAA-MM-DD`. |
+| El puerto 3000 está ocupado | Otra app usa el puerto | Cambia `PORT` en el `.env`. |
+
+---
+
+## 10. Pendientes y fuera de alcance
+
+Según el handoff, esto **no** está en esta versión:
+
+- Pago real por PSE (requiere convenio con Parques y una pasarela).
+- Inicio de sesión de visitantes, guías, comunidades y Parques.
+- Paneles de Comunidad y Parques conectados a las reservas.
+- Correo de confirmación real, PDF y QR real (el QR de la confirmación es ilustrativo).
+- Disponibilidad real de cupos por ruta y fecha: hoy los cupos son fijos y no se descuentan con cada reserva.
+- Balanza de rotación con datos reales (hoy usa `servicios` del catálogo).
+- Versión en inglés.
+
+Preguntas abiertas del handoff: dueño de la cuenta de Google y de la hoja, nombre de la app en Heroku y dominio, pago simulado o solo solicitud, datos por confirmar con Parques e idioma.
