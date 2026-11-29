@@ -2,10 +2,34 @@ const path = require('path');
 const express = require('express');
 const config = require('./config');
 const { calcular } = require('./shared/calc');
-const { crearAlmacen } = require('./lib/sheets');
+const Encuesta = require('./shared/encuesta');
+const { crearConexion, crearAlmacen } = require('./lib/sheets');
 
 const pub = config.publico;
-const almacen = crearAlmacen(config.google, config.reservaNumeroInicial);
+const ENCABEZADOS_RESERVAS = [
+  'Fecha y hora de registro', 'N.º de reserva', 'Fecha de visita', 'Ruta',
+  'Jóvenes (5–25)', 'Adultos (25–62)', 'Extranjeros', 'Exentos', 'Total de personas',
+  'Vehículo', 'Guía elegido', 'Tipo de guía',
+  'Ingreso', 'Póliza', 'Guianza', 'Recargo conservación', 'Total',
+  'Vehículo (tarifa)', 'Guías asignados', 'Organización que recibe la guianza', 'Modo',
+  'Responsable', 'Documento', 'Correo', 'Teléfono', 'Autorización de datos (Ley 1581)'
+];
+const conexion = crearConexion(config.google);
+const almacen = crearAlmacen(conexion, {
+  hoja: config.google.hoja,
+  encabezados: ENCABEZADOS_RESERVAS,
+  numeroInicial: config.reservaNumeroInicial,
+  privados: ['Responsable', 'Documento', 'Correo', 'Teléfono'],
+  etiqueta: 'Reserva'
+});
+const almacenEncuestas = crearAlmacen(conexion, {
+  hoja: config.google.hojaEncuestas,
+  encabezados: Encuesta.encabezados(),
+  numeroInicial: config.encuestaNumeroInicial,
+  formato: (n) => pub.encuestaPrefijo + String(n).padStart(4, '0'),
+  privados: ['Nombre del actor'],
+  etiqueta: 'Encuesta'
+});
 
 const app = express();
 app.disable('x-powered-by');
@@ -26,6 +50,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: config.produccion ? '1h' : 0 }));
 app.get('/shared/calc.js', (req, res) => res.sendFile(path.join(__dirname, 'shared', 'calc.js')));
+app.get('/shared/encuesta.js', (req, res) => res.sendFile(path.join(__dirname, 'shared', 'encuesta.js')));
 
 app.get('/api/config', (req, res) => res.json(pub));
 
@@ -125,6 +150,24 @@ app.post('/api/reservas', limitarEnvios, async (req, res) => {
   } catch (err) {
     console.error('Error guardando la reserva en Google Sheets:', err.message);
     res.status(502).json({ error: 'No pudimos registrar tu reserva. Intenta de nuevo o comunícate al ' + pub.contacto.celular + '.' });
+  }
+});
+
+app.post('/api/encuestas', limitarEnvios, async (req, res) => {
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  const errores = Encuesta.validar(b, ahoraLocal().slice(0, 10));
+  if (errores.length) return res.status(400).json({ error: errores.join(' '), errores });
+
+  if (config.produccion && almacenEncuestas.modo === 'demo') {
+    return res.status(503).json({ error: 'El registro de encuestas no está configurado.' });
+  }
+
+  try {
+    const id = await almacenEncuestas.guardar((n) => Encuesta.fila(b, { registro: ahoraLocal(), id: n }));
+    res.status(201).json({ id });
+  } catch (err) {
+    console.error('Error guardando la encuesta en Google Sheets:', err.message);
+    res.status(502).json({ error: 'No pudimos registrar la encuesta. Intenta de nuevo en unos minutos.' });
   }
 });
 

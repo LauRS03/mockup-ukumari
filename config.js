@@ -65,9 +65,11 @@ const config = {
   google: {
     sheetId: str('GOOGLE_SHEET_ID', ''),
     hoja: str('GOOGLE_SHEET_TAB', 'Reservas'),
+    hojaEncuestas: str('GOOGLE_SHEET_TAB_ENCUESTAS', 'Encuestas'),
     credenciales: str('GOOGLE_SERVICE_ACCOUNT_JSON', '')
   },
   reservaNumeroInicial: num('RESERVA_NUMERO_INICIAL', 1000),
+  encuestaNumeroInicial: num('ENCUESTA_NUMERO_INICIAL', 1),
   zonaHoraria: str('ZONA_HORARIA', 'America/Bogota'),
 
   publico: {
@@ -75,6 +77,7 @@ const config = {
     modoReserva: str('MODO_RESERVA', 'pago_simulado') === 'solicitud' ? 'solicitud' : 'pago_simulado',
     pedirDatosResponsable: bool('PEDIR_DATOS_RESPONSABLE', true),
     mostrarAvisoEjemplo: bool('MOSTRAR_AVISO_EJEMPLO', true),
+    encuestaPrefijo: str('ENCUESTA_PREFIJO', 'ENC-S5-'),
     fechas,
     fechaPorDefecto,
     tarifas: {

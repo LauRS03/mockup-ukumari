@@ -20,6 +20,8 @@
 
   // ---------- Estado ----------
   const GUARDADO = 'goa-estado-v1';
+  const hoyLocal = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const encVacia = (extra = {}) => ({ rol: '', nombre: '', fecha: hoyLocal(), evidencia: [], reserva: null, autoriza: false, resp: {}, ...extra });
   const inicial = {
     step: 'home',
     d: CFG.fechaPorDefecto,
@@ -34,13 +36,18 @@
     autoriza: false,
     enviando: false,
     errores: [],
-    conf: null
+    conf: null,
+    enc: encVacia(),
+    encOk: null,
+    encErrores: [],
+    encEnviando: false
   };
   let state = { ...inicial };
   try {
     const prev = JSON.parse(sessionStorage.getItem(GUARDADO) || 'null');
-    if (prev) state = { ...state, ...prev, enviando: false, errores: [] };
+    if (prev) state = { ...state, ...prev, enviando: false, errores: [], encEnviando: false, encErrores: [] };
   } catch { /* sin almacenamiento */ }
+  if (!state.enc || typeof state.enc !== 'object' || !state.enc.resp) state.enc = encVacia();
   if (!CFG.fechas[state.d]) state.d = CFG.fechaPorDefecto;
   if (!CFG.guias.some((g) => g.id === state.sel)) state.sel = inicial.sel;
   if (!CFG.rutas.some((r) => r.id === state.ruta)) state.ruta = inicial.ruta;
@@ -49,7 +56,7 @@
   function setState(cambios, { render: rerender = true } = {}) {
     state = { ...state, ...cambios };
     try {
-      const { enviando, errores, ...persistir } = state;
+      const { enviando, errores, encEnviando, encErrores, ...persistir } = state;
       sessionStorage.setItem(GUARDADO, JSON.stringify(persistir));
     } catch { /* sin almacenamiento */ }
     if (rerender) render();
@@ -61,10 +68,12 @@
     if (partes[0] === 'ruta' && CFG.rutas.some((r) => r.id === partes[1])) return { step: 'ruta', ruta: partes[1] };
     if (partes[0] === 'reserva') return { step: 'reserva' };
     if (partes[0] === 'confirmacion' && state.conf) return { step: 'conf' };
+    if (partes[0] === 'encuesta') return { step: 'encuesta' };
     return { step: 'home' };
   }
   function ir(step, extra = {}) {
-    const hash = step === 'ruta' ? '#/ruta/' + (extra.ruta || state.ruta) : step === 'reserva' ? '#/reserva' : step === 'conf' ? '#/confirmacion' : '#/';
+    const hashes = { reserva: '#/reserva', conf: '#/confirmacion', encuesta: '#/encuesta' };
+    const hash = step === 'ruta' ? '#/ruta/' + (extra.ruta || state.ruta) : hashes[step] || '#/';
     setState({ ...extra, step }, { render: false });
     if (location.hash !== hash) location.hash = hash;
     else render();
@@ -72,6 +81,7 @@
   window.addEventListener('hashchange', () => {
     const h = leerHash();
     if (h.step === 'reserva' && !rutaReservable(rutaActual())) return ir('home');
+    if (h.step === 'encuesta' && state.step !== 'encuesta') h.encOk = null;
     setState(h);
   });
 
@@ -126,6 +136,7 @@
   function pie() {
     return `<footer class="pie"><div class="wrap">
       <div><div class="h">Atención ${esc(CFG.areaProtegida)}</div>Celular <a href="tel:+57${esc(CFG.contacto.celular.replace(/\D/g, ''))}">${esc(CFG.contacto.celular)}</a><br><a href="mailto:${esc(CFG.contacto.correo)}">${esc(CFG.contacto.correo)}</a></div>
+      <div><div class="h">Encuesta del piloto</div>Para visitantes, guías, sabedores y aliados.<br><a href="#/encuesta" data-action="encuesta">Llenar la encuesta</a></div>
       ${CFG.mostrarAvisoEjemplo ? '<div style="max-width:420px">Versión con datos de ejemplo. Rutas, tarifas de ingreso y horarios tomados de los documentos de reserva del PNN Chingaza. Cupos, guías y tarifa de guianza son ilustrativos.</div>' : ''}
     </div></footer>`;
   }
@@ -438,6 +449,13 @@
         <p class="muted" style="margin:6px 0 0">N.º ${esc(k.numero)} · ${solicitud ? 'Parques te contactará para confirmar el cupo y el pago.' : 'Guarda este número y preséntalo en el puesto de control.'}</p>
         ${CFG.mostrarAvisoEjemplo ? '<p class="small muted" style="margin:6px 0 0">Versión de prueba: no se realizó ningún cobro ni se envió correo.</p>' : ''}
       </div>
+      <section class="encuesta-cta" aria-labelledby="tit-cta">
+        <div>
+          <h2 id="tit-cta" class="h">¿Nos ayudas a mejorar?</h2>
+          <p>Cuéntanos cómo te fue con la reserva. La encuesta toma unos 5 minutos.</p>
+        </div>
+        <button class="btn btn-ocre" data-action="encuesta" data-k="cta-encuesta">Llenar encuesta</button>
+      </section>
       <section class="tarjeta conf-resumen">
         ${qr}
         <div>
@@ -463,9 +481,116 @@
       <div class="acciones">
         <button class="btn btn-primario" data-action="nueva" data-k="nueva">Volver al inicio</button>
         <button class="btn btn-borde" data-action="imprimir">Imprimir</button>
+        <button class="btn btn-borde" data-action="encuesta">Llenar encuesta</button>
       </div>
     </main>
     ${pie()}`;
+  }
+
+  // ---------- Pantalla: encuesta ----------
+  function campoEncuesta(c, n) {
+    const r = state.enc.resp;
+    const v = r[c.id];
+    const leyenda = c.label ? `<legend class="campo-leyenda">${esc(c.label)}</legend>` : `<legend class="sr-only">Pregunta ${n}</legend>`;
+    if (c.tipo === 'texto') {
+      return `<label class="campo campo-abierto"><span class="sr-only">Respuesta a la pregunta ${n}</span><textarea rows="4" maxlength="2000" data-enc-texto="${c.id}" placeholder="Escribe aquí la respuesta">${esc(v || '')}</textarea></label>`;
+    }
+    const multiple = c.tipo === 'checkbox';
+    const opciones = c.otro ? [...c.opciones, Encuesta.OTRO] : c.opciones;
+    const marcada = (o) => (multiple ? Array.isArray(v) && v.includes(o) : v === o);
+    const conOtro = c.otro && marcada(Encuesta.OTRO);
+    return `<fieldset class="grupo">
+      ${leyenda}
+      ${opciones.map((o, i) => `<label class="opcion-enc"><input type="${multiple ? 'checkbox' : 'radio'}" name="${c.id}" value="${esc(o)}" data-enc-${multiple ? 'check' : 'radio'}="${c.id}" data-k="${c.id}-${i}"${marcada(o) ? ' checked' : ''}><span>${esc(o)}${o === Encuesta.OTRO ? ':' : ''}</span></label>`).join('')}
+      ${conOtro ? `<label class="campo" style="margin-top:6px"><span class="sr-only">Cuál otra opción</span><input type="text" maxlength="200" data-enc-texto="${c.id}_otro" value="${esc(r[c.id + '_otro'] || '')}" placeholder="¿Cuál?"></label>` : ''}
+    </fieldset>`;
+  }
+
+  function vistaEncuesta() {
+    const e = state.enc;
+    if (state.encOk) {
+      return `${encabezado('conf')}
+      <main class="confirmacion">
+        <div>
+          <div class="estado">${CHECK}Encuesta registrada</div>
+          <h1 class="h">¡Gracias por tu tiempo!</h1>
+          <p class="muted" style="margin:6px 0 0">Código de la encuesta: <b>${esc(state.encOk.id)}</b>. Tus respuestas ayudan a ajustar la plataforma con las comunidades y Parques.</p>
+        </div>
+        <div class="acciones">
+          <button class="btn btn-primario" data-action="inicio" data-k="enc-inicio">Volver al inicio</button>
+          <button class="btn btn-borde" data-action="otra-encuesta" data-k="otra-encuesta">Llenar otra encuesta</button>
+        </div>
+      </main>
+      ${pie()}`;
+    }
+    const rol = Encuesta.roles.find((x) => x.id === e.rol);
+    const sec = rol && Encuesta.secciones[rol.seccion];
+    const errs = state.encErrores;
+    return `${encabezado('conf')}
+    <main class="wrap principal encuesta" style="max-width:860px">
+      ${state.conf ? '<nav class="miga" aria-label="Ruta de navegación"><button class="btn-texto" style="text-decoration:none" data-action="volver-conf">Mi reserva</button> / Encuesta</nav>' : ''}
+      <h1 class="h" style="font-size:clamp(28px,5vw,36px);margin-top:12px">Encuesta del piloto</h1>
+      <p class="muted" style="margin:6px 0 0;line-height:1.5">Guías del Oso Andino · ${esc(CFG.areaProtegida)}. Primero completa la ficha y elige tu rol: según el rol verás las preguntas para visitantes o para guías.</p>
+      <form id="form-encuesta" novalidate style="display:flex;flex-direction:column;gap:20px;margin-top:24px">
+        <section class="tarjeta form-seccion">
+          <h2>Sección A. Ficha de trazabilidad y evidencia</h2>
+          <p class="small muted" style="margin:6px 0 0">Diligenciar antes de iniciar para garantizar respaldo verificable de cada aplicación.</p>
+          <div class="form-fila">
+            <div class="campo"><span>ID encuesta / código</span><div class="valor-fijo">${esc(CFG.encuestaPrefijo)}____ <span class="small muted">(se asigna al enviar)</span></div></div>
+            <label class="campo">Fecha<input type="date" data-enc-a="fecha" value="${esc(e.fecha)}" max="${hoyLocal()}" required></label>
+          </div>
+          <div class="form-fila">
+            <label class="campo">Nombre del actor<input type="text" autocomplete="name" maxlength="120" data-enc-a="nombre" value="${esc(e.nombre)}" required></label>
+            ${e.reserva ? `<div class="campo"><span>N.º de reserva</span><div class="valor-fijo">${esc(e.reserva)}</div></div>` : ''}
+          </div>
+          <fieldset class="grupo" style="margin-top:16px">
+            <legend class="campo-leyenda">Rol del actor real</legend>
+            ${Encuesta.roles.map((x) => `<label class="opcion-enc"><input type="radio" name="enc-rol" value="${x.id}" data-enc-rol data-k="rol-${x.id}"${e.rol === x.id ? ' checked' : ''}><span>${esc(x.label)}</span></label>`).join('')}
+          </fieldset>
+          <fieldset class="grupo" style="margin-top:16px">
+            <legend class="campo-leyenda">Evidencia adjunta <span class="muted" style="font-weight:400">(opcional)</span></legend>
+            ${Encuesta.evidencias.map((x, i) => `<label class="opcion-enc"><input type="checkbox" value="${esc(x)}" data-enc-evid data-k="evid-${i}"${e.evidencia.includes(x) ? ' checked' : ''}><span>${esc(x)}</span></label>`).join('')}
+          </fieldset>
+        </section>
+        ${sec ? `<section class="tarjeta form-seccion">
+          <h2>${esc(sec.titulo)}</h2>
+          <p class="small muted" style="margin:6px 0 0">${esc(sec.intro)}</p>
+          ${sec.preguntas.map((p) => `<div class="pregunta">
+            <div class="dimension">Dimensión evaluada: ${esc(p.dimension)}</div>
+            <h3 class="pregunta-texto">${p.n}. ${esc(p.texto)}</h3>
+            ${p.campos.map((c) => campoEncuesta(c, p.n)).join('')}
+          </div>`).join('')}
+        </section>` : '<div class="alerta apagado">Elige el rol del actor en la sección A para ver las preguntas.</div>'}
+        <section class="tarjeta form-seccion">
+          <label class="check"><input type="checkbox" data-enc-autoriza data-k="enc-autoriza"${e.autoriza ? ' checked' : ''}>Autorizo el tratamiento de mis datos personales (Ley 1581 de 2012) solo para analizar los resultados de este piloto.</label>
+          ${errs.length ? `<div class="alerta alerta-error" role="alert" style="margin-top:16px"><b>Revisa lo siguiente:</b><ul>${errs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+          <div class="acciones" style="margin-top:16px">
+            <button class="btn btn-primario" data-action="enviar-encuesta" data-k="enviar-encuesta"${state.encEnviando ? ' disabled' : ''}>${state.encEnviando ? 'Enviando…' : 'Enviar encuesta'}</button>
+          </div>
+        </section>
+      </form>
+    </main>
+    ${pie()}`;
+  }
+
+  async function enviarEncuesta() {
+    const e = state.enc;
+    const cuerpo = { rol: e.rol, nombre: e.nombre, fecha: e.fecha, evidencia: e.evidencia, reserva: e.reserva || null, autorizaDatos: e.autoriza, respuestas: e.resp };
+    const errores = Encuesta.validar(cuerpo, hoyLocal());
+    if (errores.length) {
+      setState({ encErrores: errores });
+      return raiz.querySelector('.alerta-error')?.scrollIntoView({ block: 'center' });
+    }
+    setState({ encEnviando: true, encErrores: [] });
+    try {
+      const res = await fetch('/api/encuestas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return setState({ encEnviando: false, encErrores: data.errores || [data.error || 'No pudimos registrar la encuesta. Intenta de nuevo.'] });
+      setState({ encEnviando: false, encOk: { id: data.id }, enc: encVacia() });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch {
+      setState({ encEnviando: false, encErrores: ['Sin conexión. Revisa tu internet e intenta de nuevo.'] });
+    }
   }
 
   // ---------- Render ----------
@@ -477,9 +602,10 @@
     if (state.step === 'ruta') html = vistaRuta();
     else if (state.step === 'reserva') html = vistaReserva();
     else if (state.step === 'conf' && state.conf) html = vistaConfirmacion();
+    else if (state.step === 'encuesta') html = vistaEncuesta();
     else html = vistaInicio();
     raiz.innerHTML = html;
-    const titulos = { home: 'Reserva tu ruta en el ' + CFG.areaProtegida, ruta: rutaActual().nombre, reserva: 'Completa tu reserva', conf: 'Confirmación' };
+    const titulos = { home: 'Reserva tu ruta en el ' + CFG.areaProtegida, ruta: rutaActual().nombre, reserva: 'Completa tu reserva', conf: 'Confirmación', encuesta: 'Encuesta del piloto' };
     document.title = 'Guías del Oso Andino · ' + (titulos[state.step] || titulos.home);
     if (foco) {
       const el = raiz.querySelector(`[data-k="${CSS.escape(foco)}"]`);
@@ -548,8 +674,18 @@
     const el = ev.target.closest('[data-action]');
     if (!el || el.tagName === 'SELECT') return;
     const acc = el.dataset.action;
-    if (el.tagName === 'BUTTON') ev.preventDefault();
+    ev.preventDefault();
     switch (acc) {
+      case 'encuesta': {
+        if (state.step === 'encuesta' && !state.encOk) return window.scrollTo({ top: 0, behavior: 'instant' });
+        const desdeConf = state.step === 'conf' && state.conf;
+        const enc = { ...state.enc, reserva: desdeConf ? state.conf.numero : null };
+        if (desdeConf && !enc.rol) enc.rol = 'visitante';
+        return ir('encuesta', { enc, encOk: null, encErrores: [] });
+      }
+      case 'volver-conf': return ir('conf');
+      case 'enviar-encuesta': return enviarEncuesta();
+      case 'otra-encuesta': return setState({ encOk: null, encErrores: [], enc: encVacia() });
       case 'inicio': return ir('home');
       case 'inicio-rutas': scrollPendiente = 'rutas'; return ir('home');
       case 'inicio-buscador': scrollPendiente = 'buscador'; return ir('home');
@@ -578,13 +714,23 @@
 
   raiz.addEventListener('change', (ev) => {
     const t = ev.target;
+    const e = state.enc;
+    const toggle = (lista, valor, on) => (on ? [...new Set([...(lista || []), valor])] : (lista || []).filter((x) => x !== valor));
     if (t.dataset.action === 'fecha') setState({ d: Number(t.value) });
     else if (t.dataset.check) setState({ [t.dataset.check]: t.checked, errores: [] });
+    else if (t.dataset.encRol !== undefined) setState({ enc: { ...e, rol: t.value } });
+    else if (t.dataset.encRadio) setState({ enc: { ...e, resp: { ...e.resp, [t.dataset.encRadio]: t.value } } });
+    else if (t.dataset.encCheck) setState({ enc: { ...e, resp: { ...e.resp, [t.dataset.encCheck]: toggle(e.resp[t.dataset.encCheck], t.value, t.checked) } } });
+    else if (t.dataset.encEvid !== undefined) setState({ enc: { ...e, evidencia: toggle(e.evidencia, t.value, t.checked) } });
+    else if (t.dataset.encAutoriza !== undefined) setState({ enc: { ...e, autoriza: t.checked } });
   });
 
   raiz.addEventListener('input', (ev) => {
     const t = ev.target;
+    const e = state.enc;
     if (t.dataset.field) setState({ resp: { ...state.resp, [t.dataset.field]: t.value } }, { render: false });
+    else if (t.dataset.encA) setState({ enc: { ...e, [t.dataset.encA]: t.value } }, { render: false });
+    else if (t.dataset.encTexto) setState({ enc: { ...e, resp: { ...e.resp, [t.dataset.encTexto]: t.value } } }, { render: false });
   });
 
   raiz.addEventListener('submit', (ev) => ev.preventDefault());

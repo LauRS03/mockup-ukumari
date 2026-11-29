@@ -145,6 +145,27 @@ El **número de reserva** es el mayor de la columna B más 1. Si la hoja está v
 
 **Los montos los calcula el servidor**, no el navegador. Aunque alguien manipule la página, en la hoja queda el valor correcto según las tarifas del `.env`.
 
+### 3.6 Encuesta del piloto
+
+La página trae una encuesta para validar el prototipo con visitantes y guías. Las respuestas van a otra pestaña de la **misma hoja**, `Encuestas` (cambia el nombre con `GOOGLE_SHEET_TAB_ENCUESTAS`). Se crea sola con la primera respuesta.
+
+**Dónde está:**
+- En la confirmación de la reserva hay un bloque destacado **"¿Nos ayudas a mejorar?"** con el botón **Llenar encuesta**. La encuesta queda ligada a ese número de reserva.
+- Los guías, sabedores y aliados que no reservan la abren desde el enlace del pie de página o directo en `https://TU-DOMINIO/#/encuesta`.
+
+**Cómo funciona:**
+- **Sección A (ficha de trazabilidad):** fecha, nombre del actor, rol y evidencia adjunta. El código `ENC-S5-0001`, `ENC-S5-0002`… lo asigna el servidor al enviar.
+- **Según el rol:** *Visitante / Turista de naturaleza* responde la **Sección B** (preguntas 1 a 7). *Guía local / Vaquiano / Sabedor* y *Funcionario / Aliado local* responden la **Sección C** (preguntas 8 a 10).
+- **Validación:** las preguntas de opción son obligatorias; las abiertas (7 y 10) son opcionales. Si se marca "Otro", hay que escribir cuál.
+- **Datos personales:** se pide autorizar su tratamiento (Ley 1581) porque se guarda el nombre.
+- **Evidencia:** solo se registra qué tipo hay (captura, audio, foto, notas); los archivos no se suben a la página.
+
+**Columnas de la pestaña `Encuestas`:** fecha y hora de registro, ID encuesta, fecha de aplicación, N.º de reserva, nombre, rol, sección respondida, evidencia, autorización, y una columna por pregunta (`B1 Mecanismo utilizado`, `B1 … (otro)`, …, `C10 Regla indispensable a ajustar`). Las respuestas de varias opciones se separan con `;`.
+
+Los textos de las preguntas y opciones están en [`shared/encuesta.js`](shared/encuesta.js). La página y el servidor usan ese mismo archivo, así que basta con editarlo ahí. Dos cuidados cuando ya hay respuestas:
+- Si cambias el texto de una opción, las filas anteriores conservan el texto viejo.
+- Si agregas preguntas, ponlas al final de su sección y usa una pestaña nueva (`GOOGLE_SHEET_TAB_ENCUESTAS`), porque las columnas cambian de lugar.
+
 ---
 
 ## 4. Variables de entorno (.env)
@@ -161,6 +182,9 @@ Todas están en [`.env.example`](.env.example) con comentarios. Si una variable 
 | `GOOGLE_SHEET_TAB` | `Reservas` | Pestaña donde se escriben las filas. Se crea si no existe. |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | vacío | Llave de la cuenta de servicio en base64 (o el JSON tal cual). |
 | `RESERVA_NUMERO_INICIAL` | `1000` | Primer número de reserva. |
+| `GOOGLE_SHEET_TAB_ENCUESTAS` | `Encuestas` | Pestaña donde se guardan las respuestas de la encuesta. Se crea si no existe. |
+| `ENCUESTA_PREFIJO` | `ENC-S5-` | Prefijo del código de cada encuesta. |
+| `ENCUESTA_NUMERO_INICIAL` | `1` | Primer número de encuesta (`ENC-S5-0001`). |
 | `ZONA_HORARIA` | `America/Bogota` | Para la fecha y hora de registro. |
 
 ### Comportamiento
@@ -313,14 +337,15 @@ Lista de verificación tomada del handoff:
 ├─ server.js            Express: archivos estáticos + API
 ├─ config.js            Lee el .env y el catálogo; arma la balanza de rotación
 ├─ shared/calc.js       Cálculo del total (lo usan navegador y servidor)
-├─ lib/sheets.js        Escritura en Google Sheets (y modo demo)
+├─ shared/encuesta.js   Preguntas, validación y columnas de la encuesta (navegador y servidor)
+├─ lib/sheets.js        Escritura en Google Sheets por pestaña (y modo demo)
 ├─ data/catalogo.json   Rutas, guías y experiencias (ejemplo)
 ├─ public/
 │  ├─ index.html
 │  ├─ styles.css        Paleta y tipografías del mockup, responsive
-│  ├─ app.js            Estado único y pantallas: inicio → ruta → reserva → confirmación
+│  ├─ app.js            Estado único y pantallas: inicio → ruta → reserva → confirmación → encuesta
 │  └─ img/
-├─ test/calc.test.js
+├─ test/                Pruebas de tarifas y de la encuesta (npm test)
 ├─ .env.example
 ├─ Procfile             web: node server.js
 └─ package.json
@@ -332,9 +357,10 @@ Lista de verificación tomada del handoff:
 |---|---|---|
 | `GET` | `/api/config` | Configuración pública: tarifas, fechas, rutas, guías ordenados por turno. Nunca incluye las llaves de Google. |
 | `POST` | `/api/reservas` | Valida, recalcula el total y agrega la fila. Responde `{ numero, calculo }`. Límite: 20 envíos cada 10 minutos por IP. |
+| `POST` | `/api/encuestas` | Valida las respuestas con las mismas reglas del navegador y agrega la fila en la pestaña de encuestas. Responde `{ id }` (por ejemplo `ENC-S5-0001`). Mismo límite por IP. |
 | `GET` | `/api/salud` | `{ ok, almacen }` para revisar si está conectada a la hoja. |
 
-**Navegación:** el estado del visitante vive en un solo objeto (`step`, fecha, personas por categoría, vehículo, guía, ruta), como en el prototipo. Cada pantalla tiene su URL (`#/`, `#/ruta/siecha`, `#/reserva`, `#/confirmacion`), así que el botón Atrás del navegador funciona. El estado se guarda en `sessionStorage` (se borra al cerrar la pestaña); los datos personales se borran apenas se confirma la reserva.
+**Navegación:** el estado del visitante vive en un solo objeto (`step`, fecha, personas por categoría, vehículo, guía, ruta, borrador de la encuesta), como en el prototipo. Cada pantalla tiene su URL (`#/`, `#/ruta/siecha`, `#/reserva`, `#/confirmacion`, `#/encuesta`), así que el botón Atrás del navegador funciona. El estado se guarda en `sessionStorage` (se borra al cerrar la pestaña); los datos personales se borran apenas se confirma la reserva.
 
 **Diferencias con el mockup:**
 

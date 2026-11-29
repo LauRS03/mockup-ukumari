@@ -208,6 +208,25 @@ button.tarjeta-ruta:hover, button.tarjeta-exp:hover { transform: translateY(-2px
 .conf-cols > section { flex: 1 1 300px; min-width: 0; }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* Encuesta */
+.encuesta-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: var(--bosque); color: var(--claro); border-radius: 16px; padding: 22px 24px; border-left: 6px solid var(--ocre); }
+.encuesta-cta h2 { color: var(--crema); font-size: 22px; }
+.encuesta-cta p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.encuesta-cta .btn { min-height: 52px; padding: 0 28px; font-size: 16px; }
+.grupo { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.grupo > .campo { flex: none; }
+.campo-leyenda { font-size: 14px; font-weight: 600; color: var(--texto3); padding: 0; margin-bottom: 4px; }
+.opcion-enc { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 14px; border: 1px solid var(--borde-input); border-radius: 10px; background: #FFFFFF; font-size: 15px; line-height: 1.45; cursor: pointer; }
+.opcion-enc:hover { border-color: var(--musgo); }
+.opcion-enc:has(input:checked) { border-color: var(--bosque); background: var(--local-bg); }
+.opcion-enc input { width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 20px; accent-color: var(--bosque); }
+.pregunta { border-top: 1px solid var(--linea); margin-top: 22px; padding-top: 20px; }
+.dimension { font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--ocre-texto); }
+.pregunta-texto { font-family: Inter, system-ui, sans-serif; font-size: 17px; font-weight: 600; line-height: 1.45; margin: 6px 0 0; letter-spacing: 0; }
+.campo textarea { border: 1px solid var(--borde-input); border-radius: 10px; padding: 10px 12px; font-size: 15px; font-family: inherit; color: var(--tinta); background: #FFFFFF; width: 100%; resize: vertical; min-height: 110px; }
+.campo-abierto { margin-top: 12px; }
+.valor-fijo { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px dashed var(--borde-input); border-radius: 10px; font-size: 15px; color: var(--tinta); font-weight: 600; background: #FBF8F1; }
+
 /* Responsive */
 @media (max-width: 1024px) {
   .rejilla-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
