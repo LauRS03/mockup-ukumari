@@ -10,8 +10,6 @@
     { id: 'funcionario', label: 'Funcionario / Aliado local', seccion: 'C' }
   ];
 
-  const evidencias = ['Captura de pantalla', 'Audio / Grabación', 'Fotografía en campo', 'Notas de observación'];
-
   // tipo: radio (una opción), checkbox (varias), texto (abierta). otro: agrega "Otro: ___".
   const secciones = {
     B: {
@@ -169,7 +167,7 @@
     }
   };
 
-  const BASE = ['Fecha y hora de registro', 'ID encuesta', 'Fecha de aplicación', 'N.º de reserva', 'Nombre del actor', 'Rol del actor', 'Sección respondida', 'Evidencia adjunta', 'Autorización de datos (Ley 1581)'];
+  const BASE = ['Fecha y hora de registro', 'ID encuesta', 'Fecha de aplicación', 'N.º de reserva', 'Nombre del actor', 'Rol del actor', 'Sección respondida', 'Autorización de datos (Ley 1581)'];
 
   function campos() {
     return ['B', 'C'].flatMap((s) => secciones[s].preguntas.flatMap((p) => p.campos));
@@ -188,7 +186,6 @@
     if (txt(b.nombre, 120).length < 2) e.push('Escribe el nombre del actor.');
     if (typeof b.fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.fecha) || isNaN(Date.parse(b.fecha + 'T12:00:00Z'))) e.push('La fecha no es válida.');
     else if (hoy && b.fecha > hoy) e.push('La fecha no puede ser futura.');
-    if (b.evidencia !== undefined && (!Array.isArray(b.evidencia) || !b.evidencia.every((x) => evidencias.includes(x)))) e.push('La evidencia adjunta no es válida.');
     if (b.reserva !== undefined && b.reserva !== null && !(Number.isInteger(b.reserva) && b.reserva > 0)) e.push('El número de reserva no es válido.');
     if (b.autorizaDatos !== true) e.push('Debes autorizar el tratamiento de datos personales.');
     if (!rol) return e;
@@ -226,10 +223,10 @@
     });
     return [
       registro, id, b.fecha, b.reserva || '', txt(b.nombre, 120), rol.label,
-      secciones[rol.seccion].titulo.split('.')[0], (b.evidencia || []).join('; '), 'Sí',
+      secciones[rol.seccion].titulo.split('.')[0], 'Sí',
       ...valores
     ];
   }
 
-  return { OTRO, roles, evidencias, secciones, encabezados, validar, fila };
+  return { OTRO, roles, secciones, encabezados, validar, fila };
 });

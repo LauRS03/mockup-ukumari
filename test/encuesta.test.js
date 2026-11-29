@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const E = require('../shared/encuesta');
 
-const base = { nombre: 'Ana Pérez', fecha: '2026-11-29', autorizaDatos: true, evidencia: [] };
+const base = { nombre: 'Ana Pérez', fecha: '2026-11-29', autorizaDatos: true };
 const op = (sec, n, i = 0) => E.secciones[sec].preguntas.find((p) => p.n === n).campos.map((c) => c.opciones && c.opciones[i]);
 
 function visitanteCompleto() {

@@ -154,13 +154,12 @@ La página trae una encuesta para validar el prototipo con visitantes y guías. 
 - Los guías, sabedores y aliados que no reservan la abren desde el enlace del pie de página o directo en `https://TU-DOMINIO/#/encuesta`.
 
 **Cómo funciona:**
-- **Sección A (ficha de trazabilidad):** fecha, nombre del actor, rol y evidencia adjunta. El código `ENC-S5-0001`, `ENC-S5-0002`… lo asigna el servidor al enviar.
+- **Sección A (ficha de trazabilidad):** fecha, nombre del actor y rol. El código `ENC-S5-0001`, `ENC-S5-0002`… lo asigna el servidor al enviar.
 - **Según el rol:** *Visitante / Turista de naturaleza* responde la **Sección B** (preguntas 1 a 7). *Guía local / Vaquiano / Sabedor* y *Funcionario / Aliado local* responden la **Sección C** (preguntas 8 a 10).
 - **Validación:** las preguntas de opción son obligatorias; las abiertas (7 y 10) son opcionales. Si se marca "Otro", hay que escribir cuál.
 - **Datos personales:** se pide autorizar su tratamiento (Ley 1581) porque se guarda el nombre.
-- **Evidencia:** solo se registra qué tipo hay (captura, audio, foto, notas); los archivos no se suben a la página.
 
-**Columnas de la pestaña `Encuestas`:** fecha y hora de registro, ID encuesta, fecha de aplicación, N.º de reserva, nombre, rol, sección respondida, evidencia, autorización, y una columna por pregunta (`B1 Mecanismo utilizado`, `B1 … (otro)`, …, `C10 Regla indispensable a ajustar`). Las respuestas de varias opciones se separan con `;`.
+**Columnas de la pestaña `Encuestas`:** fecha y hora de registro, ID encuesta, fecha de aplicación, N.º de reserva, nombre, rol, sección respondida, autorización, y una columna por pregunta (`B1 Mecanismo utilizado`, `B1 … (otro)`, …, `C10 Regla indispensable a ajustar`). Las respuestas de varias opciones se separan con `;`.
 
 Los textos de las preguntas y opciones están en [`shared/encuesta.js`](shared/encuesta.js). La página y el servidor usan ese mismo archivo, así que basta con editarlo ahí. Dos cuidados cuando ya hay respuestas:
 - Si cambias el texto de una opción, las filas anteriores conservan el texto viejo.

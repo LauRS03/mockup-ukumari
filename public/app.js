@@ -21,7 +21,7 @@
   // ---------- Estado ----------
   const GUARDADO = 'goa-estado-v1';
   const hoyLocal = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const encVacia = (extra = {}) => ({ rol: '', nombre: '', fecha: hoyLocal(), evidencia: [], reserva: null, autoriza: false, resp: {}, ...extra });
+  const encVacia = (extra = {}) => ({ rol: '', nombre: '', fecha: hoyLocal(), reserva: null, autoriza: false, resp: {}, ...extra });
   const inicial = {
     step: 'home',
     d: CFG.fechaPorDefecto,
@@ -547,10 +547,6 @@
             <legend class="campo-leyenda">Rol del actor real</legend>
             ${Encuesta.roles.map((x) => `<label class="opcion-enc"><input type="radio" name="enc-rol" value="${x.id}" data-enc-rol data-k="rol-${x.id}"${e.rol === x.id ? ' checked' : ''}><span>${esc(x.label)}</span></label>`).join('')}
           </fieldset>
-          <fieldset class="grupo" style="margin-top:16px">
-            <legend class="campo-leyenda">Evidencia adjunta <span class="muted" style="font-weight:400">(opcional)</span></legend>
-            ${Encuesta.evidencias.map((x, i) => `<label class="opcion-enc"><input type="checkbox" value="${esc(x)}" data-enc-evid data-k="evid-${i}"${e.evidencia.includes(x) ? ' checked' : ''}><span>${esc(x)}</span></label>`).join('')}
-          </fieldset>
         </section>
         ${sec ? `<section class="tarjeta form-seccion">
           <h2>${esc(sec.titulo)}</h2>
@@ -575,7 +571,7 @@
 
   async function enviarEncuesta() {
     const e = state.enc;
-    const cuerpo = { rol: e.rol, nombre: e.nombre, fecha: e.fecha, evidencia: e.evidencia, reserva: e.reserva || null, autorizaDatos: e.autoriza, respuestas: e.resp };
+    const cuerpo = { rol: e.rol, nombre: e.nombre, fecha: e.fecha, reserva: e.reserva || null, autorizaDatos: e.autoriza, respuestas: e.resp };
     const errores = Encuesta.validar(cuerpo, hoyLocal());
     if (errores.length) {
       setState({ encErrores: errores });
@@ -721,7 +717,6 @@
     else if (t.dataset.encRol !== undefined) setState({ enc: { ...e, rol: t.value } });
     else if (t.dataset.encRadio) setState({ enc: { ...e, resp: { ...e.resp, [t.dataset.encRadio]: t.value } } });
     else if (t.dataset.encCheck) setState({ enc: { ...e, resp: { ...e.resp, [t.dataset.encCheck]: toggle(e.resp[t.dataset.encCheck], t.value, t.checked) } } });
-    else if (t.dataset.encEvid !== undefined) setState({ enc: { ...e, evidencia: toggle(e.evidencia, t.value, t.checked) } });
     else if (t.dataset.encAutoriza !== undefined) setState({ enc: { ...e, autoriza: t.checked } });
   });
 
