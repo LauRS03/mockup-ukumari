@@ -1,5 +1,5 @@
 {
-  "_aviso": "Datos de EJEMPLO tomados del mockup. Cupos, guías, servicios del mes y asignación a organizaciones son inventados. Reemplazar con datos reales validados por la comunidad y Parques.",
+  "_aviso": "Datos de EJEMPLO tomados del mockup. Cupos, guías, servicios del mes y asignación a organizaciones son inventados, igual que las calificaciones y comentarios de los guías. Reemplazar con datos reales validados por la comunidad y Parques.",
   "reglasGenerales": [
     "Mantén 20 metros de distancia si encuentras un oso andino. No corras, no le des la espalda y no tomes selfies.",
     "No se permite el ingreso de plásticos de un solo uso (Resolución 1558 de 2019).",
@@ -16,7 +16,11 @@
       "imgAlt": "Laguna de Siecha rodeada de páramo",
       "sector": "Siecha",
       "municipio": "Guasca",
-      "puntoControl": { "nombre": "Puesto de control Siecha", "municipio": "Guasca", "altura": "3.350 m s. n. m." },
+      "puntoControl": {
+        "nombre": "Puesto de control Siecha",
+        "municipio": "Guasca",
+        "altura": "3.350 m s. n. m."
+      },
       "dificultad": "Medio–alta",
       "tiempo": "4 h 30 min",
       "distancia": "5 km",
@@ -24,8 +28,15 @@
       "cupos": 12,
       "capacidad": 30,
       "guiasTexto": "6 guías locales con turno",
-      "actividades": ["Caminata interpretativa", "Lectura de rastros del oso", "Observación responsable de fauna", "Relatos del territorio"],
-      "reglasExtra": ["Los vehículos no pueden subir hasta la cabaña del parque en el sector Lagunas de Siecha."],
+      "actividades": [
+        "Caminata interpretativa",
+        "Lectura de rastros del oso",
+        "Observación responsable de fauna",
+        "Relatos del territorio"
+      ],
+      "reglasExtra": [
+        "Los vehículos no pueden subir hasta la cabaña del parque en el sector Lagunas de Siecha."
+      ],
       "notaVehiculos": "En Lagunas de Siecha los vehículos no pueden subir hasta la cabaña del parque."
     },
     {
@@ -36,7 +47,12 @@
       "imgAlt": "Laguna de Chingaza",
       "sector": "La Paila",
       "municipio": "Fómeque – La Calera",
-      "puntoControl": { "nombre": "Puesto de control La Paila", "municipio": "Fómeque – San Juanito", "altura": "3.300 m s. n. m.", "porConfirmar": true },
+      "puntoControl": {
+        "nombre": "Puesto de control La Paila",
+        "municipio": "Fómeque – San Juanito",
+        "altura": "3.300 m s. n. m.",
+        "porConfirmar": true
+      },
       "dificultad": "Media",
       "tiempo": "2 h 30 min",
       "distancia": "4,5 km",
@@ -44,7 +60,11 @@
       "cupos": 8,
       "capacidad": 25,
       "guiasTexto": "4 guías locales con turno",
-      "actividades": ["Caminata interpretativa", "Frailejones y relatos del páramo", "Observación responsable de fauna"],
+      "actividades": [
+        "Caminata interpretativa",
+        "Frailejones y relatos del páramo",
+        "Observación responsable de fauna"
+      ],
       "reglasExtra": [],
       "notaVehiculos": ""
     },
@@ -64,7 +84,10 @@
       "cupos": 20,
       "capacidad": 30,
       "guiasTexto": "8 guías locales con turno",
-      "actividades": ["Caminata interpretativa", "Rastros del oso con baquiano"],
+      "actividades": [
+        "Caminata interpretativa",
+        "Rastros del oso con baquiano"
+      ],
       "reglasExtra": [],
       "notaVehiculos": ""
     },
@@ -84,7 +107,9 @@
       "cupos": 0,
       "capacidad": 20,
       "guiasTexto": "Sin cupos para esta fecha",
-      "actividades": ["Caminata interpretativa"],
+      "actividades": [
+        "Caminata interpretativa"
+      ],
       "reglasExtra": [],
       "notaVehiculos": ""
     },
@@ -96,7 +121,12 @@
       "imgAlt": "Frailejones en el páramo",
       "sector": "Piedras Gordas",
       "municipio": "La Calera",
-      "puntoControl": { "nombre": "Puesto de control Piedras Gordas", "municipio": "Guasca", "altura": "3.420 m s. n. m.", "porConfirmar": true },
+      "puntoControl": {
+        "nombre": "Puesto de control Piedras Gordas",
+        "municipio": "Guasca",
+        "altura": "3.420 m s. n. m.",
+        "porConfirmar": true
+      },
       "dificultad": "Media",
       "tiempo": "3 h",
       "distancia": "5,8 km",
@@ -104,7 +134,11 @@
       "cupos": 15,
       "capacidad": 30,
       "guiasTexto": "5 guías locales con turno",
-      "actividades": ["Caminata interpretativa", "Amanecer de aves", "Plantas medicinales del páramo"],
+      "actividades": [
+        "Caminata interpretativa",
+        "Amanecer de aves",
+        "Plantas medicinales del páramo"
+      ],
       "reglasExtra": [],
       "notaVehiculos": ""
     },
@@ -130,22 +164,357 @@
     }
   ],
   "guias": [
-    { "id": "g1", "nombre": "Carlos Romero", "iniciales": "CR", "rol": "Guía baquiano · lectura de rastros del oso", "organizacion": "Asociación Suasie", "certificacion": "Cert. ecoturismo comunitario", "idiomas": ["Español"], "externo": false, "servicios": 2, "foto": "/img/carlos.jpg" },
-    { "id": "g2", "nombre": "Marleny Cubillos", "iniciales": "MC", "rol": "Sabedora · relatos del territorio y plantas medicinales", "organizacion": "Asociación Turiandes", "certificacion": "Cert. ecoturismo comunitario", "idiomas": ["Español"], "externo": false, "servicios": 3, "foto": "/img/marleny.jpg" },
-    { "id": "g3", "nombre": "Jhon Pinilla", "iniciales": "JP", "rol": "Guía de aves y fauna · primeros auxilios", "organizacion": "Asociación Suasie", "certificacion": "Cert. ecoturismo comunitario", "idiomas": ["Español"], "externo": false, "servicios": 4, "foto": "/img/jhon.jpg" },
-    { "id": "g5", "nombre": "Wilson Torres", "iniciales": "WT", "rol": "Guía baquiano · caballería y logística de campo", "organizacion": "Asociación Suasie", "certificacion": "Cert. ecoturismo comunitario", "idiomas": ["Español"], "externo": false, "servicios": 5, "foto": "/img/wilson.jpg" },
-    { "id": "g6", "nombre": "Edgar Sánchez", "iniciales": "ES", "rol": "Guía de senderos · primeros auxilios", "organizacion": "Asociación Turiandes", "certificacion": "Cert. ecoturismo comunitario", "idiomas": ["Español"], "externo": false, "servicios": 6, "foto": "/img/edgar.jpg" },
-    { "id": "g4", "nombre": "Daniel Ortiz", "iniciales": "DO", "rol": "Guía bilingüe · avistamiento de aves", "organizacion": "Agencia aliada", "certificacion": "Autorizada por Parques", "idiomas": ["English", "Español"], "externo": true, "servicios": 2, "cupoExterno": "Cupo externo 2 de 5", "nota": "Sin guía local bilingüe para esta fecha.", "foto": "/img/daniel.jpg" },
-    { "id": "g7", "nombre": "Camilo Vargas", "iniciales": "CV", "rol": "Guía profesional · interpretación de la naturaleza", "organizacion": "Agencia aliada", "certificacion": "Autorizado por Parques", "idiomas": ["Español"], "externo": true, "servicios": 3, "cupoExterno": "Cupo externo 2 de 5", "nota": "Disponible por cupo externo.", "foto": "/img/camilo.jpg" }
+    {
+      "id": "g1",
+      "nombre": "Carlos Romero",
+      "iniciales": "CR",
+      "rol": "Guía baquiano · lectura de rastros del oso",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 2,
+      "foto": "/img/carlos.jpg",
+      "calificacion": 4.9,
+      "resenas": 31,
+      "comentarios": [
+        {
+          "autor": "Laura G.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "estrellas": 5,
+          "texto": "Carlos nos enseñó a leer huellas y rascaderos del oso. Conoce cada rincón del páramo y lo cuenta con mucho cariño."
+        },
+        {
+          "autor": "Andrés M.",
+          "ciudad": "Medellín",
+          "fecha": "octubre 2026",
+          "estrellas": 5,
+          "texto": "Muy pendiente de la seguridad del grupo y de que no saliéramos del sendero. Volvería a ir con él."
+        },
+        {
+          "autor": "Familia Ortiz",
+          "ciudad": "Chía",
+          "fecha": "septiembre 2026",
+          "estrellas": 4,
+          "texto": "Excelente guía. El recorrido fue exigente para los niños, pero él supo ajustar el ritmo."
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "nombre": "Marleny Cubillos",
+      "iniciales": "MC",
+      "rol": "Sabedora · relatos del territorio y plantas medicinales",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 3,
+      "foto": "/img/marleny.jpg",
+      "calificacion": 4.8,
+      "resenas": 27,
+      "comentarios": [
+        {
+          "autor": "Paola R.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "estrellas": 5,
+          "texto": "Marleny nos habló de las plantas medicinales y de la historia de las lagunas. Fue lo mejor del viaje."
+        },
+        {
+          "autor": "Julián T.",
+          "ciudad": "Tunja",
+          "fecha": "octubre 2026",
+          "estrellas": 5,
+          "texto": "Una sabedora increíble. Se nota el respeto que tiene por el territorio."
+        },
+        {
+          "autor": "Sofía L.",
+          "ciudad": "Cali",
+          "fecha": "agosto 2026",
+          "estrellas": 4,
+          "texto": "Muy amable y paciente. Me hubiera gustado que el recorrido durara un poco más."
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "nombre": "Jhon Pinilla",
+      "iniciales": "JP",
+      "rol": "Guía de aves y fauna · primeros auxilios",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 4,
+      "foto": "/img/jhon.jpg",
+      "calificacion": 4.7,
+      "resenas": 22,
+      "comentarios": [
+        {
+          "autor": "Camila V.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "estrellas": 5,
+          "texto": "Vimos más de 15 especies de aves gracias a Jhon. Llevaba binoculares para todos."
+        },
+        {
+          "autor": "Martín S.",
+          "ciudad": "Bucaramanga",
+          "fecha": "octubre 2026",
+          "estrellas": 4,
+          "texto": "Buen guía y muy preparado en primeros auxilios. Un poco tímido al inicio, pero se soltó."
+        },
+        {
+          "autor": "Valentina P.",
+          "ciudad": "Bogotá",
+          "fecha": "septiembre 2026",
+          "estrellas": 5,
+          "texto": "Ideal si te gusta la fotografía de fauna. Sabe dónde y cuándo mirar."
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "nombre": "Wilson Torres",
+      "iniciales": "WT",
+      "rol": "Guía baquiano · caballería y logística de campo",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 5,
+      "foto": "/img/wilson.jpg",
+      "calificacion": 4.8,
+      "resenas": 35,
+      "comentarios": [
+        {
+          "autor": "Diego H.",
+          "ciudad": "Villavicencio",
+          "fecha": "noviembre 2026",
+          "estrellas": 5,
+          "texto": "Wilson organizó todo: horarios, logística y hasta los caballos. Cero preocupaciones."
+        },
+        {
+          "autor": "Natalia C.",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "estrellas": 5,
+          "texto": "Nos contó historias de cómo era la vida en la vereda hace 40 años. Muy auténtico."
+        },
+        {
+          "autor": "Grupo Caminantes",
+          "ciudad": "Zipaquirá",
+          "fecha": "julio 2026",
+          "estrellas": 4,
+          "texto": "Muy buena experiencia con un grupo grande. Mantuvo a todos juntos y seguros."
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "nombre": "Edgar Sánchez",
+      "iniciales": "ES",
+      "rol": "Guía de senderos · primeros auxilios",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 6,
+      "foto": "/img/edgar.jpg",
+      "calificacion": 4.6,
+      "resenas": 19,
+      "comentarios": [
+        {
+          "autor": "Felipe A.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "estrellas": 5,
+          "texto": "Conoce muy bien los senderos y explicó las reglas del parque con claridad."
+        },
+        {
+          "autor": "Lina M.",
+          "ciudad": "Manizales",
+          "fecha": "septiembre 2026",
+          "estrellas": 4,
+          "texto": "Recorrido tranquilo y bien guiado. Recomendado para quienes van por primera vez."
+        },
+        {
+          "autor": "Óscar B.",
+          "ciudad": "Bogotá",
+          "fecha": "agosto 2026",
+          "estrellas": 5,
+          "texto": "Nos ayudó cuando una compañera se torció el tobillo. Muy profesional."
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "nombre": "Daniel Ortiz",
+      "iniciales": "DO",
+      "rol": "Guía bilingüe · avistamiento de aves",
+      "organizacion": "Agencia aliada",
+      "certificacion": "Autorizada por Parques",
+      "idiomas": [
+        "English",
+        "Español"
+      ],
+      "externo": true,
+      "servicios": 2,
+      "cupoExterno": "Cupo externo 2 de 5",
+      "nota": "Sin guía local bilingüe para esta fecha.",
+      "foto": "/img/daniel.jpg",
+      "calificacion": 4.7,
+      "resenas": 40,
+      "comentarios": [
+        {
+          "autor": "Emily W.",
+          "ciudad": "Toronto",
+          "fecha": "noviembre 2026",
+          "estrellas": 5,
+          "texto": "Daniel explained everything in English and Spanish. Great bird spotting!"
+        },
+        {
+          "autor": "Carlos D.",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "estrellas": 4,
+          "texto": "Buen guía bilingüe. Útil para el grupo con amigos extranjeros."
+        },
+        {
+          "autor": "Hannah K.",
+          "ciudad": "Berlín",
+          "fecha": "septiembre 2026",
+          "estrellas": 5,
+          "texto": "Very knowledgeable about the páramo ecosystem. Highly recommended."
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "nombre": "Camilo Vargas",
+      "iniciales": "CV",
+      "rol": "Guía profesional · interpretación de la naturaleza",
+      "organizacion": "Agencia aliada",
+      "certificacion": "Autorizado por Parques",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": true,
+      "servicios": 3,
+      "cupoExterno": "Cupo externo 2 de 5",
+      "nota": "Disponible por cupo externo.",
+      "foto": "/img/camilo.jpg",
+      "calificacion": 4.5,
+      "resenas": 16,
+      "comentarios": [
+        {
+          "autor": "Mariana F.",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "estrellas": 5,
+          "texto": "Camilo explica muy bien cómo funciona el páramo y por qué es tan importante para el agua."
+        },
+        {
+          "autor": "Esteban R.",
+          "ciudad": "Pereira",
+          "fecha": "septiembre 2026",
+          "estrellas": 4,
+          "texto": "Buena caminata. Conocía bien la ruta, aunque no tanto las historias locales."
+        },
+        {
+          "autor": "Ana J.",
+          "ciudad": "Bogotá",
+          "fecha": "julio 2026",
+          "estrellas": 4,
+          "texto": "Puntual y organizado. Recorrido agradable."
+        }
+      ]
+    }
   ],
   "experiencias": [
-    { "titulo": "Rastros del oso con baquiano", "quien": "Baquianos de la Asociación Suasie leen huellas, rascaderos y comederos.", "lugar": "Monterredondo", "tiempo": "3 h", "img": "/img/oso.jpg", "nueva": false, "ruta": "suasie" },
-    { "titulo": "Frailejones y relatos del páramo", "quien": "Sabedores de Turiandes cuentan la historia y el uso del páramo.", "lugar": "La Paila", "tiempo": "2 h 30", "img": "/img/frailejones.jpg", "nueva": false, "ruta": "plantas-del-camino" },
-    { "titulo": "Memoria del agua", "quien": "Sabedores cuentan la historia de las lagunas y por qué se cuidan.", "lugar": "Siecha", "tiempo": "2 h", "img": "/img/laguna_chingaza.jpg", "nueva": false, "ruta": "siecha" },
-    { "titulo": "Amanecer de aves", "quien": "Guía de aves comunitario con certificación de ecoturismo.", "lugar": "Piedras Gordas", "tiempo": "3 h", "img": "/img/laguna.jpg", "nueva": false, "ruta": "buitrago" },
-    { "titulo": "Plantas medicinales del páramo", "quien": "Sabedoras comparten plantas, remedios y saberes campesinos.", "lugar": "La Calera", "tiempo": "1 h 30", "img": null, "nueva": false, "ruta": "buitrago" },
-    { "titulo": "Fogón campesino", "quien": "Cocina tradicional con familias de la vereda, prestadores de alimentación.", "lugar": "Siecha · Guasca", "tiempo": "2 h", "img": null, "nueva": true, "ruta": null },
-    { "titulo": "Hilos y lana: artesanías", "quien": "Taller con artesanos y artesanas de la comunidad.", "lugar": "Fómeque", "tiempo": "2 h", "img": null, "nueva": true, "ruta": null },
-    { "titulo": "Noche de estrellas", "quien": "Astroturismo con alojamiento rural comunitario. Incluye hospedaje.", "lugar": "Zona de alojamiento", "tiempo": "1 noche", "img": null, "nueva": false, "ruta": null }
+    {
+      "titulo": "Rastros del oso con baquiano",
+      "quien": "Baquianos de la Asociación Suasie leen huellas, rascaderos y comederos.",
+      "lugar": "Monterredondo",
+      "tiempo": "3 h",
+      "img": "/img/oso.jpg",
+      "nueva": false,
+      "ruta": "suasie"
+    },
+    {
+      "titulo": "Frailejones y relatos del páramo",
+      "quien": "Sabedores de Turiandes cuentan la historia y el uso del páramo.",
+      "lugar": "La Paila",
+      "tiempo": "2 h 30",
+      "img": "/img/frailejones.jpg",
+      "nueva": false,
+      "ruta": "plantas-del-camino"
+    },
+    {
+      "titulo": "Memoria del agua",
+      "quien": "Sabedores cuentan la historia de las lagunas y por qué se cuidan.",
+      "lugar": "Siecha",
+      "tiempo": "2 h",
+      "img": "/img/laguna_chingaza.jpg",
+      "nueva": false,
+      "ruta": "siecha"
+    },
+    {
+      "titulo": "Amanecer de aves",
+      "quien": "Guía de aves comunitario con certificación de ecoturismo.",
+      "lugar": "Piedras Gordas",
+      "tiempo": "3 h",
+      "img": "/img/laguna.jpg",
+      "nueva": false,
+      "ruta": "buitrago"
+    },
+    {
+      "titulo": "Plantas medicinales del páramo",
+      "quien": "Sabedoras comparten plantas, remedios y saberes campesinos.",
+      "lugar": "La Calera",
+      "tiempo": "1 h 30",
+      "img": null,
+      "nueva": false,
+      "ruta": "buitrago"
+    },
+    {
+      "titulo": "Fogón campesino",
+      "quien": "Cocina tradicional con familias de la vereda, prestadores de alimentación.",
+      "lugar": "Siecha · Guasca",
+      "tiempo": "2 h",
+      "img": null,
+      "nueva": true,
+      "ruta": null
+    },
+    {
+      "titulo": "Hilos y lana: artesanías",
+      "quien": "Taller con artesanos y artesanas de la comunidad.",
+      "lugar": "Fómeque",
+      "tiempo": "2 h",
+      "img": null,
+      "nueva": true,
+      "ruta": null
+    },
+    {
+      "titulo": "Noche de estrellas",
+      "quien": "Astroturismo con alojamiento rural comunitario. Incluye hospedaje.",
+      "lugar": "Zona de alojamiento",
+      "tiempo": "1 noche",
+      "img": null,
+      "nueva": false,
+      "ruta": null
+    }
   ]
 }

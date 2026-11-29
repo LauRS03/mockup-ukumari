@@ -31,6 +31,7 @@
     ruta: CFG.rutas[0] && CFG.rutas[0].id,
     filtro: 'Todas',
     idioma: 'Español',
+    abiertos: [],
     resp: { nombre: '', documento: '', correo: '', telefono: '' },
     acepta: false,
     autoriza: false,
@@ -48,6 +49,7 @@
     if (prev) state = { ...state, ...prev, enviando: false, errores: [], encEnviando: false, encErrores: [] };
   } catch { /* sin almacenamiento */ }
   if (!state.enc || typeof state.enc !== 'object' || !state.enc.resp) state.enc = encVacia();
+  if (!Array.isArray(state.abiertos)) state.abiertos = [];
   if (!CFG.fechas[state.d]) state.d = CFG.fechaPorDefecto;
   if (!CFG.guias.some((g) => g.id === state.sel)) state.sel = inicial.sel;
   if (!CFG.rutas.some((r) => r.id === state.ruta)) state.ruta = inicial.ruta;
@@ -101,6 +103,10 @@
   }
   const etiquetaGuia = (g) => `<span class="etiqueta ${g.externo ? 'aviso' : 'ok'}">${g.externo ? 'GUÍA EXTERNO' : 'GUÍA LOCAL'}</span>`;
   const metaGuia = (g) => [g.organizacion, g.certificacion, g.idiomas.join(' / ')].join(' · ');
+  const estrellas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+  const calificacion = (g) => (g.calificacion
+    ? `<div class="guia-calificacion"><span class="estrellas" aria-hidden="true">${estrellas(g.calificacion)}</span><b>${g.calificacion.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b><span class="muted">(${g.resenas} reseñas)</span><span class="sr-only">de 5 estrellas</span></div>`
+    : '');
 
   function setAge(i, delta) {
     const m = state.a.slice();
@@ -303,21 +309,32 @@
           ${reservable ? `<section aria-labelledby="tit-guias">
             <div class="seccion-cab" style="margin-bottom:0">
               <div><h2 id="tit-guias" class="h" style="font-size:28px">Elige tu guía</h2>
-              <p class="muted" style="font-size:14px;margin:6px 0 0;max-width:560px;line-height:1.5">Ordenados por turno. Primero ves a quienes han recibido menos servicios este mes, para repartir el trabajo entre la comunidad.</p></div>
+              <p class="muted" style="font-size:14px;margin:6px 0 0;max-width:560px;line-height:1.5">Ordenados por turno, no por calificación: primero ves a quienes les corresponde guiar, para repartir el trabajo entre la comunidad.${CFG.mostrarAvisoEjemplo ? ' Calificaciones y comentarios de ejemplo.' : ''}</p></div>
               <div class="chips" role="group" aria-label="Idioma del guía">${idiomas.map((l) => `<button class="chip" data-action="idioma" data-valor="${esc(l)}" data-k="idioma-${esc(l)}" aria-pressed="${state.idioma === l}">${esc(l)}</button>`).join('')}</div>
             </div>
             <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
               ${guias.map((x) => {
                 const on = x.id === state.sel;
+                const abierto = state.abiertos.includes(x.id);
+                const coms = x.comentarios || [];
                 return `<div class="tarjeta guia" data-elegido="${on}">
                   <img class="avatar${x.externo ? ' externo' : ''}" src="${esc(x.foto)}" alt="Foto de ${esc(x.nombre)}" loading="lazy">
                   <div class="guia-info">
                     <div class="guia-nombre"><span class="h">${esc(x.nombre)}</span>${etiquetaGuia(x)}</div>
+                    ${calificacion(x)}
                     <div class="guia-rol">${esc(x.rol)}</div>
                     <div class="guia-meta">${esc(metaGuia(x))}</div>
                   </div>
                   <div class="guia-turno${x.externo ? ' externo' : ''}"><b>${esc(x.turno)}</b>${esc(x.nota)}</div>
                   <button class="btn ${on ? 'btn-primario' : 'btn-borde'}" data-action="guia" data-id="${esc(x.id)}" data-k="guia-${esc(x.id)}" aria-pressed="${on}">${on ? 'Elegido' : 'Elegir'}<span class="sr-only"> a ${esc(x.nombre)}</span></button>
+                  <div class="guia-extra">
+                    ${coms.length ? `<button class="btn-texto guia-ver" data-action="comentarios" data-id="${esc(x.id)}" data-k="coms-${esc(x.id)}" aria-expanded="${abierto}" aria-controls="coms-${esc(x.id)}">${abierto ? 'Ocultar comentarios' : `Ver comentarios (${coms.length})`}</button>` : ''}
+                    ${abierto ? `<ul class="comentarios" id="coms-${esc(x.id)}">${coms.map((c) => `<li>
+                      <div class="comentario-cab"><span class="estrellas" aria-hidden="true">${estrellas(c.estrellas)}</span><span class="sr-only">${c.estrellas} de 5 estrellas.</span><b>${esc(c.autor)}</b><span class="muted">· ${esc(c.ciudad)} · ${esc(c.fecha)}</span></div>
+                      <p>${esc(c.texto)}</p>
+                    </li>`).join('')}</ul>` : ''}
+                    <div class="guia-servicios">${x.servicios} ${x.servicios === 1 ? 'servicio' : 'servicios'} este mes</div>
+                  </div>
                 </div>`;
               }).join('')}
             </div>
@@ -400,7 +417,7 @@
             <h2>Tu guía</h2>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:14px">
               <img class="avatar${g.externo ? ' externo' : ''}" src="${esc(g.foto)}" alt="Foto de ${esc(g.nombre)}">
-              <div class="guia-info"><div class="guia-nombre"><span class="h">${esc(g.nombre)}</span>${etiquetaGuia(g)}</div><div class="guia-rol">${esc(g.rol)}</div></div>
+              <div class="guia-info"><div class="guia-nombre"><span class="h">${esc(g.nombre)}</span>${etiquetaGuia(g)}</div>${calificacion(g)}<div class="guia-rol">${esc(g.rol)}</div></div>
               <button type="button" class="btn btn-borde" data-action="cambiar-guia" data-k="cambiar-guia">Cambiar guía</button>
             </div>
             <p style="font-size:14px;line-height:1.5;color:var(--texto3);margin:12px 0 0">${g.externo ? `Guía externo autorizado por Parques dentro del 20 % de cupo. Se suma un recargo del ${T.recargoPct} % sobre la tarifa de guianza, que se registra aparte para conservación.` : 'Guía comunitario con certificación de ecoturismo comunitario. El pago llega directo a la organización, sin intermediarios.'}</p>
@@ -690,6 +707,10 @@
       case 'idioma': return setState({ idioma: el.dataset.valor });
       case 'ruta': return ir('ruta', { ruta: el.dataset.id });
       case 'guia': return setState({ sel: el.dataset.id });
+      case 'comentarios': {
+        const id = el.dataset.id;
+        return setState({ abiertos: state.abiertos.includes(id) ? state.abiertos.filter((x) => x !== id) : [...state.abiertos, id] });
+      }
       case 'reservar': return ir('reserva', { errores: [] });
       case 'cambiar-guia': return ir('ruta');
       case 'menos-uno': {

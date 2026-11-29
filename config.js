@@ -54,7 +54,7 @@ const porServicios = (a, b) => a.servicios - b.servicios;
 const locales = catalogo.guias.filter((g) => !g.externo).sort(porServicios);
 const externos = catalogo.guias.filter((g) => g.externo).sort(porServicios);
 const guias = [
-  ...locales.map((g, i) => ({ ...g, turno: `Turno ${i + 1}`, nota: g.nota || `${g.servicios} servicios este mes` })),
+  ...locales.map((g, i) => ({ ...g, turno: `Turno ${i + 1}`, nota: g.nota || 'Guía comunitario certificado.' })),
   ...externos.map((g) => ({ ...g, turno: g.cupoExterno || 'Cupo externo', nota: `${g.nota ? g.nota + ' ' : ''}Aplica recargo del ${recargoPct} %.` }))
 ];
 

@@ -250,6 +250,9 @@ Los datos con estructura (listas) están en [`data/catalogo.json`](data/catalogo
 
 **Guías** (`guias`): `externo: true/false` decide la etiqueta "GUÍA LOCAL" / "GUÍA EXTERNO" y el recargo. `servicios` es el número de servicios del mes: la página los ordena con la **balanza de rotación** (primero los locales con menos servicios, después los externos). `idiomas` alimenta el filtro Español / English. `organizacion` es quien recibe el pago de la guianza.
 
+- **Calificaciones (`calificacion`, de 1 a 5; `resenas`, número de reseñas) y `comentarios`** (`autor`, `ciudad`, `fecha`, `estrellas`, `texto`): se muestran bajo el nombre del guía; los comentarios se despliegan con "Ver comentarios". Hoy son **de ejemplo** y no se recogen en la página.
+- **El orden no depende de la calificación**, solo de la rotación. Además, el número de servicios del mes se muestra pequeño al final de la tarjeta y no junto al turno, para que un número bajo no se lea como "guía menos solicitado" y no aleje reservas de quien tiene el turno.
+
 **Experiencias** (`experiencias`): `nueva: true` muestra "Nueva · en evaluación" y no se puede reservar (regla 1 del handoff). `ruta` es el `id` de la ruta que se abre al pulsarla (`null` = solo informativa).
 
 Las imágenes van en `public/img/` y se referencian como `/img/nombre.jpg`.
