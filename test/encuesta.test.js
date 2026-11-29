@@ -13,10 +13,47 @@ function visitanteCompleto() {
       b1_mecanismo: op('B', 1)[0], b1_facilidad: op('B', 1)[1],
       b2: op('B', 2)[0],
       b3_etiqueta: op('B', 3)[0], b3_accion: op('B', 3)[1], b3_motivos: [op('B', 3)[2]],
-      b4: op('B', 4)[0], b5: op('B', 5)[0], b6: op('B', 6)[0], b7: 'Nada'
+      b4: op('B', 4)[0], b5: op('B', 5)[0],
+      b6a: op('B', '6a', 0)[0], b6c: [op('B', '6c')[0]],
+      b7: 'Nada'
     }
   };
 }
+
+test('6b (recargo) solo se pregunta a quien elige guía externo o le es indiferente', () => {
+  const enc = E.encabezados();
+  const col = enc.indexOf('B6b Disposición a pagar el recargo del 20 %');
+  const [local, externo, indiferente, depende] = E.secciones.B.preguntas.find((p) => p.n === '6a').campos[0].opciones;
+
+  for (const eleccion of [local, depende]) {
+    const b = visitanteCompleto();
+    b.respuestas.b6a = eleccion;
+    b.respuestas.b6b = 'Sí';
+    assert.deepStrictEqual(E.validar(b, '2026-11-29'), []);
+    assert.strictEqual(E.fila(b, { registro: 'r', id: 'x' })[col], '', 'no guarda 6b si no aplica');
+  }
+  for (const eleccion of [externo, indiferente]) {
+    const b = visitanteCompleto();
+    b.respuestas.b6a = eleccion;
+    assert.ok(E.validar(b, '2026-11-29').some((e) => e.startsWith('Pregunta 6b')));
+    b.respuestas.b6b = 'No sé';
+    assert.deepStrictEqual(E.validar(b, '2026-11-29'), []);
+    assert.strictEqual(E.fila(b, { registro: 'r', id: 'x' })[col], 'No sé');
+  }
+});
+
+test('6c (motivo) acepta varias opciones y "Otro" con texto', () => {
+  const b = visitanteCompleto();
+  b.respuestas.b6c = [];
+  assert.ok(E.validar(b, '2026-11-29').some((e) => e.startsWith('Pregunta 6c')));
+  b.respuestas.b6c = ['Costo', E.OTRO];
+  b.respuestas.b6c_otro = 'Me lo recomendaron';
+  assert.deepStrictEqual(E.validar(b, '2026-11-29'), []);
+  const enc = E.encabezados();
+  const fila = E.fila(b, { registro: 'r', id: 'x' });
+  assert.strictEqual(fila[enc.indexOf('B6c Motivo de la elección de guía')], 'Costo; Otro');
+  assert.strictEqual(fila[enc.indexOf('B6c Motivo de la elección de guía (otro)')], 'Me lo recomendaron');
+});
 
 test('una encuesta de visitante completa es válida y llena solo la sección B', () => {
   const b = visitanteCompleto();

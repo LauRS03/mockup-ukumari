@@ -589,9 +589,9 @@
         ${sec ? `<section class="tarjeta form-seccion">
           <h2>${esc(sec.titulo)}</h2>
           <p class="small muted" style="margin:6px 0 0">${esc(sec.intro)}</p>
-          ${sec.preguntas.map((p) => `<div class="pregunta">
-            <div class="dimension">Dimensión evaluada: ${esc(p.dimension)}</div>
-            <h3 class="pregunta-texto">${p.n}. ${esc(p.texto)}</h3>
+          ${sec.preguntas.filter((p) => Encuesta.aplica(p, e.resp)).map((p) => `<div class="pregunta${p.dimension ? '' : ' pregunta-seguida'}">
+            ${p.dimension ? `<div class="dimension">Dimensión evaluada: ${esc(p.dimension)}</div>` : ''}
+            <h3 class="pregunta-texto">${esc(p.n)}. ${esc(p.texto)}</h3>
             ${p.campos.map((c) => campoEncuesta(c, p.n)).join('')}
           </div>`).join('')}
         </section>` : '<div class="alerta apagado">Elige el rol del actor en la sección A para ver las preguntas.</div>'}

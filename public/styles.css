@@ -237,6 +237,7 @@ button.tarjeta-ruta:hover, button.tarjeta-exp:hover { transform: translateY(-2px
 .opcion-enc:has(input:checked) { border-color: var(--bosque); background: var(--local-bg); }
 .opcion-enc input { width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 20px; accent-color: var(--bosque); }
 .pregunta { border-top: 1px solid var(--linea); margin-top: 22px; padding-top: 20px; }
+.pregunta-seguida { border-top: 0; margin-top: 10px; padding-top: 10px; }
 .dimension { font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--ocre-texto); }
 .pregunta-texto { font-family: Inter, system-ui, sans-serif; font-size: 17px; font-weight: 600; line-height: 1.45; margin: 6px 0 0; letter-spacing: 0; }
 .campo textarea { border: 1px solid var(--borde-input); border-radius: 10px; padding: 10px 12px; font-size: 15px; font-family: inherit; color: var(--tinta); background: #FFFFFF; width: 100%; resize: vertical; min-height: 110px; }

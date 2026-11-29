@@ -3,6 +3,9 @@
   else root.Encuesta = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   const OTRO = 'Otro';
+  const GUIA_LOCAL = 'Guía local certificado';
+  const GUIA_EXTERNO = 'Guía externo (de una agencia o de fuera de la zona)';
+  const INDIFERENTE = 'Me es indiferente';
 
   const roles = [
     { id: 'visitante', label: 'Visitante / Turista de naturaleza', seccion: 'B' },
@@ -107,15 +110,30 @@
           ]
         },
         {
-          n: 6,
+          n: '6a',
           dimension: 'Viabilidad (disposición de pago y regla del 20 % adicional)',
-          texto: 'Si usted decidiera ingresar con un guía externo en lugar de un guía local certificado, ¿estaría dispuesto(a) a pagar un recargo del 20 % destinado al fondo de conservación del oso andino?',
+          texto: 'Si pudiera elegir, ¿con qué tipo de guía ingresaría?',
           campos: [
-            { id: 'b6', tipo: 'radio', columna: 'B6 Disposición a pagar el recargo del 20 %', opciones: [
-              'Sí, sin problema, me parece justo y transparente',
-              'Sí, pero solo si veo en qué se invierte exactamente ese dinero',
-              'No, preferiría contratar directamente al guía local para evitar el recargo',
-              'No, buscaría otra alternativa / no pagaría ese recargo'
+            { id: 'b6a', tipo: 'radio', columna: 'B6a Tipo de guía con el que ingresaría', opciones: [GUIA_LOCAL, GUIA_EXTERNO, INDIFERENTE, 'Depende de otros factores'] }
+          ]
+        },
+        {
+          n: '6b',
+          si: { campo: 'b6a', valores: [GUIA_EXTERNO, INDIFERENTE] },
+          texto: 'Al ingresar con guía externo se aplica un recargo del 20 % (por ejemplo, $20.000 por cada $100.000) para el fondo de conservación del oso andino. ¿Estaría dispuesto(a) a pagarlo?',
+          campos: [
+            { id: 'b6b', tipo: 'radio', columna: 'B6b Disposición a pagar el recargo del 20 %', opciones: ['Sí', 'Sí, si se informa en qué se invierte', 'No', 'No sé'] }
+          ]
+        },
+        {
+          n: '6c',
+          texto: '¿Qué motivos pesaron en su respuesta a la pregunta 6a?',
+          campos: [
+            { id: 'b6c', tipo: 'checkbox', label: 'Puede marcar varios', columna: 'B6c Motivo de la elección de guía', otro: true, opciones: [
+              'Conocimiento del territorio, la fauna o la cultura local',
+              'Apoyar a la comunidad local',
+              'Costo',
+              'Seguridad o confianza'
             ] }
           ]
         },
@@ -179,6 +197,9 @@
 
   const txt = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+  // Una pregunta con "si" solo aplica cuando la respuesta indicada está entre los valores dados.
+  const aplica = (p, r) => !p.si || p.si.valores.includes((r || {})[p.si.campo]);
+
   function validar(b, hoy) {
     const e = [];
     const rol = roles.find((r) => r.id === b.rol);
@@ -192,6 +213,7 @@
 
     const r = b.respuestas && typeof b.respuestas === 'object' ? b.respuestas : {};
     for (const p of secciones[rol.seccion].preguntas) {
+      if (!aplica(p, r)) continue;
       for (const c of p.campos) {
         const v = r[c.id];
         const validas = c.otro ? [...c.opciones, OTRO] : c.opciones;
@@ -214,7 +236,7 @@
   function fila(b, { registro, id }) {
     const rol = roles.find((x) => x.id === b.rol);
     const r = b.respuestas || {};
-    const activos = new Set(secciones[rol.seccion].preguntas.flatMap((p) => p.campos.map((c) => c.id)));
+    const activos = new Set(secciones[rol.seccion].preguntas.filter((p) => aplica(p, r)).flatMap((p) => p.campos.map((c) => c.id)));
     const valores = campos().flatMap((c) => {
       if (!activos.has(c.id)) return c.otro ? ['', ''] : [''];
       const v = c.tipo === 'checkbox' ? (r[c.id] || []).join('; ') : c.tipo === 'texto' ? txt(r[c.id], 2000) : r[c.id];
@@ -228,5 +250,5 @@
     ];
   }
 
-  return { OTRO, roles, secciones, encabezados, validar, fila };
+  return { OTRO, roles, secciones, encabezados, validar, fila, aplica };
 });

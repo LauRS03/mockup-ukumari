@@ -156,6 +156,7 @@ La página trae una encuesta para validar el prototipo con visitantes y guías. 
 **Cómo funciona:**
 - **Sección A (ficha de trazabilidad):** fecha, nombre del actor y rol. El código `ENC-S5-0001`, `ENC-S5-0002`… lo asigna el servidor al enviar.
 - **Según el rol:** *Visitante / Turista de naturaleza* responde la **Sección B** (preguntas 1 a 7). *Guía local / Vaquiano / Sabedor* y *Funcionario / Aliado local* responden la **Sección C** (preguntas 8 a 10).
+- **Pregunta 6 con salto:** 6a pregunta con qué tipo de guía ingresaría. **6b** (recargo del 20 %) solo aparece si responde "Guía externo" o "Me es indiferente"; si no, queda vacía en la hoja. 6c pregunta los motivos (varias opciones y "Otro"). Las preguntas condicionales se marcan con `si: { campo, valores }` en `shared/encuesta.js`.
 - **Validación:** las preguntas de opción son obligatorias; las abiertas (7 y 10) son opcionales. Si se marca "Otro", hay que escribir cuál.
 - **Datos personales:** se pide autorizar su tratamiento (Ley 1581) porque se guarda el nombre.
 
