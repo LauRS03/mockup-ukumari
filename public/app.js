@@ -104,6 +104,7 @@
     if (r.estado === 'llena' || r.cupos <= 0) return { txt: 'Cupo lleno', cls: 'apagado' };
     return { txt: `${r.cupos} cupos`, cls: r.cupos < 10 ? 'aviso' : 'ok' };
   }
+  const GUIAS_VISIBLES = 6;
   const etiquetaGuia = (g) => `<span class="etiqueta ${g.externo ? 'aviso' : 'ok'}">${g.externo ? 'GUÍA EXTERNO' : 'GUÍA LOCAL'}</span>`;
   const avatarGuia = (g, cls = 'avatar') => (g.foto
     ? `<img class="${cls}${g.externo ? ' externo' : ''}" src="${esc(g.foto)}" alt="${cls === 'avatar' ? 'Foto de ' + esc(g.nombre) : ''}" loading="lazy">`
@@ -124,7 +125,7 @@
       ${g.sobreMi ? `<p class="sobre-mi">“${esc(g.sobreMi)}”</p>` : ''}
       ${g.procedencia ? `<p><b>Dónde vivo:</b> ${esc(g.procedencia)}</p>` : ''}
       <p class="small">${g.externo
-        ? `<b>${fem(g, 'Guía externo', 'Guía externa')}:</b> viene de fuera del territorio. Está ${fem(g, 'autorizado', 'autorizada')} por Parques dentro del 20 % de cupo para guías externos. Si ${fem(g, 'lo', 'la')} eliges, se suma un ${T.recargoPct} % sobre la guianza que va al fondo de conservación del oso andino.`
+        ? `<b>${fem(g, 'Guía externo', 'Guía externa')}:</b> viene de fuera del territorio. Está ${fem(g, 'autorizado', 'autorizada')} por Parques dentro del 20 % de cupo para guías externos.${T.recargoPct > 0 ? ` Si ${fem(g, 'lo', 'la')} eliges, se suma un ${T.recargoPct} % sobre la guianza que va al fondo de conservación del oso andino.` : ''}`
         : `<b>Guía local:</b> vive en el parque o en un sector cercano, es parte de la comunidad y tiene certificación de ecoturismo comunitario. Lo que pagas por la guianza llega directo a su organización.`}</p>
     </div>`;
   };
@@ -184,18 +185,34 @@
     </div></footer>`;
   }
 
-  function filasCosto(c, g, { destino = false } = {}) {
+  // Cada concepto dice quién lo recibe y, con detalle, para qué es.
+  function filasCosto(c, g, { detalle = false } = {}) {
     const n = c.totalPersonas;
     const veh = T.vehiculos[state.veh];
-    const ej = CFG.mostrarAvisoEjemplo ? ', ejemplo' : '';
+    const ej = CFG.mostrarAvisoEjemplo ? ' (ejemplo)' : '';
+    const pago = (titulo, quien, monto, para, extra = '') => `<div class="pago">
+      <div class="fila"><span><b>${titulo}</b></span><span>${fmt(monto)}</span></div>
+      <div class="pago-quien">Recibe: ${quien}</div>
+      ${detalle && para ? `<div class="pago-para">${para}</div>` : ''}${detalle ? extra : ''}
+    </div>`;
     let h = '';
-    h += fila(destino ? `Parques · ingreso (${n} pers.)` : `Ingreso al parque (${n} pers.)`, fmt(c.ingreso));
-    if (destino && c.vehiculo > 0) h += fila(`Parques · ${esc(veh.label.toLowerCase())}`, fmt(c.vehiculo));
-    h += fila(`Póliza de accidentes y rescate (${n} × ${fmt(T.polizaPorPersona)}${ej})`, fmt(c.poliza));
-    if (!destino && c.vehiculo > 0) h += fila(`Vehículo · ${esc(veh.label.toLowerCase())}`, fmt(c.vehiculo));
+    h += pago(`Ingreso al parque · ${n} ${n === 1 ? 'persona' : 'personas'}`, 'Parques Nacionales Naturales', c.ingreso,
+      'Derecho de entrada al área protegida. Sostiene a los guardaparques, el mantenimiento de los senderos y el control de cupos que protege el hábitat del oso.');
+    if (c.vehiculo > 0) h += pago(`Vehículo · ${esc(veh.label.toLowerCase())}`, 'Parques Nacionales Naturales', c.vehiculo,
+      'Derecho de ingreso del vehículo al área protegida y uso del parqueadero autorizado.');
+    h += pago(`Póliza de accidentes y rescate · ${n} × ${fmt(T.polizaPorPersona)}${ej}`, 'aseguradora aliada', c.poliza,
+      'Cubre a cada persona por accidentes y rescate en montaña durante la visita. Se emite sola con tu pago y llega a tu correo.');
     const guiasTxt = T.guianzaPorGuia && c.guias > 1 ? ` · ${c.guias} guías` : '';
-    h += fila(destino ? `${esc(g.organizacion)} · guianza${guiasTxt}${CFG.mostrarAvisoEjemplo ? ' (ejemplo)' : ''}` : `Guianza (tarifa pública${guiasTxt}${ej})`, fmt(c.guianza));
-    if (g.externo) h += fila(destino ? `Fondo de conservación · ${T.recargoPct} %` : `Recargo de conservación ${T.recargoPct} %`, fmt(c.recargo), 'fila-recargo');
+    const reparto = !g.externo && CFG.repartoGuianza.length
+      ? `<ul class="pago-reparto" aria-label="Cómo se reparte la guianza">${CFG.repartoGuianza.map((r) => `<li><span>${esc(r.concepto)} · ${r.pct} %</span><span>${fmt(Math.round((c.guianza * r.pct) / 100))}</span></li>`).join('')}</ul>
+        <div class="pago-para">Reparto interno de la organización${ej}.</div>`
+      : '';
+    h += pago(`Guianza${guiasTxt}${ej}`, g.externo ? 'agencia aliada' : `${esc(g.organizacion)}, sin intermediarios`, c.guianza,
+      g.externo
+        ? `Paga el acompañamiento de ${esc(g.nombre)}, ${fem(g, 'guía externo autorizado', 'guía externa autorizada')} por Parques, durante todo el recorrido.`
+        : `Paga el acompañamiento de ${esc(g.nombre)} durante todo el recorrido. La organización comunitaria lo reparte así:`,
+      reparto);
+    if (c.recargo > 0) h += `<div class="fila fila-recargo"><span>Fondo de conservación del oso · ${T.recargoPct} %</span><span>${fmt(c.recargo)}</span></div>`;
     h += fila('Total', fmt(c.total), 'fila-total');
     return h;
   }
@@ -215,7 +232,7 @@
           <div class="hero-texto">
             <div class="pildora">${esc(CFG.areaProtegida)} · hábitat del oso andino</div>
             <h1>Recorre el páramo con quienes lo habitan</h1>
-            <p>Reserva tu ruta, elige a tu guía y ${CFG.modoReserva === 'solicitud' ? 'solicita tu cupo' : 'paga'} en un solo lugar. Lo que pagas llega directo a las comunidades del parque, y parte de cada reserva con guía externo protege al oso andino.</p>
+            <p>Reserva tu ruta, elige a tu guía y ${CFG.modoReserva === 'solicitud' ? 'solicita tu cupo' : 'paga'} en un solo lugar. Lo que pagas por la guianza llega directo a las comunidades del parque${T.recargoPct > 0 ? ', y parte de cada reserva con guía externo protege al oso andino' : ''}.</p>
           </div>
           <div class="buscador" id="buscador">
             <h2 class="h" style="font-size:20px">Consulta disponibilidad</h2>
@@ -240,7 +257,9 @@
         <div class="rejilla-3">
           <div class="tarjeta principio"><div class="h">80 %</div><p>de los guías autorizados en cada área son comunitarios certificados.</p></div>
           <div class="tarjeta principio"><div class="h">Pago directo</div><p>Las actividades comunitarias se pagan a la organización, sin intermediarios.</p></div>
-          <div class="tarjeta principio"><div class="h">${T.recargoPct} % al oso</div><p>El recargo por guía externo va completo al fondo de conservación.</p></div>
+          ${T.recargoPct > 0
+            ? `<div class="tarjeta principio"><div class="h">${T.recargoPct} % al oso</div><p>El recargo por guía externo va completo al fondo de conservación.</p></div>`
+            : '<div class="tarjeta principio"><div class="h">Turnos justos</div><p>La rotación reparte las reservas entre los guías de la comunidad.</p></div>'}
         </div>
       </section>
 
@@ -318,7 +337,9 @@
     const reservable = rutaReservable(r);
     const exceso = reservable && c.totalPersonas > r.cupos;
     const b = insigniaRuta(r);
-    const guias = CFG.guias.filter((x) => x.idiomas.includes(state.idioma));
+    const todos = CFG.guias.filter((x) => x.idiomas.includes(state.idioma));
+    const guias = state.verTodos ? todos : todos.slice(0, GUIAS_VISIBLES);
+    const ocultos = todos.length - guias.length;
     const idiomas = [...new Set(CFG.guias.flatMap((x) => x.idiomas))];
     const reglas = [...CFG.reglasGenerales, ...(r.reglasExtra || [])];
 
@@ -377,6 +398,10 @@
                 </div>`;
               }).join('')}
             </div>
+            ${todos.length > GUIAS_VISIBLES ? `<div class="ver-mas">
+              <span class="small muted">Mostrando ${guias.length} de ${todos.length} guías${state.idioma !== 'Español' ? ` que hablan ${esc(state.idioma.toLowerCase())}` : ''}.</span>
+              <button class="btn btn-borde" data-action="ver-todos" data-k="ver-todos" aria-expanded="${!!state.verTodos}">${state.verTodos ? 'Mostrar menos guías' : `Ver ${ocultos} guías más`}</button>
+            </div>` : ''}
           </section>` : ''}
         </div>
         <aside class="col-der" aria-label="Resumen de tu reserva">
@@ -387,7 +412,7 @@
             <button class="btn-texto" style="font-size:14px" data-action="inicio-buscador">Cambiar fecha o personas</button>
             ${reservable ? `${fila('Guía', `${esc(g.nombre)} (${g.externo ? 'externo' : 'local'})`, 'fila-fuerte')}
             <div class="separador">${filasCosto(c, g)}</div>
-            <div class="small muted">${g.externo ? 'El recargo se registra aparte y va completo al fondo de conservación del oso andino.' : 'El pago de la guianza llega directamente a la organización comunitaria. Sin recargo.'}</div>
+            <div class="small muted">${g.externo ? (c.recargo > 0 ? 'El recargo se registra aparte y va completo al fondo de conservación del oso andino.' : 'La guianza la recibe la agencia aliada del guía externo.') : 'El pago de la guianza llega directamente a la organización comunitaria, sin intermediarios.'}</div>
             ${exceso ? `<div class="alerta aviso">Solo quedan ${r.cupos} cupos para esta fecha. Reduce el número de personas.</div>` : ''}
             <button class="btn btn-primario" data-action="reservar" data-k="reservar"${exceso ? ' disabled' : ''}>Continuar con la reserva</button>` : '<div class="alerta apagado">Esta ruta no recibe reservas para la fecha elegida.</div>'}
           </div>
@@ -459,7 +484,7 @@
               <div class="guia-info"><div class="guia-nombre"><span class="h">${esc(g.nombre)}</span>${etiquetaGuia(g)}</div><div class="guia-rol">${esc(g.rol)}</div><div style="margin-top:10px">${botonSobreMi(g, 'reserva')}</div>${panelSobreMi(g, 'reserva')}</div>
               <button type="button" class="btn btn-borde" data-action="cambiar-guia" data-k="cambiar-guia">Cambiar guía</button>
             </div>
-            <p style="font-size:14px;line-height:1.5;color:var(--texto3);margin:12px 0 0">${g.externo ? `Guía externo autorizado por Parques dentro del 20 % de cupo. Se suma un recargo del ${T.recargoPct} % sobre la tarifa de guianza, que se registra aparte para conservación.` : 'Guía comunitario con certificación de ecoturismo comunitario. El pago llega directo a la organización, sin intermediarios.'}</p>
+            <p style="font-size:14px;line-height:1.5;color:var(--texto3);margin:12px 0 0">${g.externo ? `${fem(g, 'Guía externo autorizado', 'Guía externa autorizada')} por Parques dentro del 20 % de cupo para guías externos.${T.recargoPct > 0 ? ` Se suma un recargo del ${T.recargoPct} % sobre la tarifa de guianza, que se registra aparte para conservación.` : ''}` : `${fem(g, 'Guía comunitario', 'Guía comunitaria')} con certificación de ecoturismo comunitario. El pago llega directo a la organización, sin intermediarios.`}</p>
           </section>
           <section class="tarjeta form-seccion">
             <h2>Póliza de accidentes y rescate</h2>
@@ -474,13 +499,15 @@
         <aside class="col-der" aria-label="Resumen del pago">
           <div class="tarjeta resumen">
             <div class="h titulo">¿A dónde va tu pago?</div>
-            ${filasCosto(c, g, { destino: true })}
+            ${filasCosto(c, g, { detalle: true })}
             ${errs.length ? `<div class="alerta alerta-error" role="alert"><b>Revisa lo siguiente:</b><ul>${errs.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
             <button class="btn btn-primario" data-action="pagar" data-k="pagar"${state.enviando || exceso ? ' disabled' : ''}>${state.enviando ? 'Registrando…' : solicitud ? 'Enviar solicitud de reserva' : 'Pagar con PSE'}</button>
             ${!solicitud && CFG.mostrarAvisoEjemplo ? '<div class="small muted">Pago simulado: esta versión registra la reserva pero no cobra.</div>' : ''}
             <div class="small muted">También puedes pagar por consignación o desde una organización comunitaria si reservas por teléfono o en persona. Los operadores aliados reservan aquí con las mismas tarifas.</div>
           </div>
-          <div class="caja-oscura"><div class="h">Tu aporte al oso andino</div>El fondo financia el monitoreo del oso, la prevención de conflictos con ganadería y cultivos, y la restauración del hábitat. Cada año se publica cuánto se recaudó y en qué se usó.</div>
+          ${T.recargoPct > 0
+            ? '<div class="caja-oscura"><div class="h">Tu aporte al oso andino</div>El fondo financia el monitoreo del oso, la prevención de conflictos con ganadería y cultivos, y la restauración del hábitat. Cada año se publica cuánto se recaudó y en qué se usó.</div>'
+            : '<div class="caja-oscura"><div class="h">Tu visita y el oso andino</div>Durante el recorrido, tu guía registra avistamientos, huellas y amenazas. Esa información alimenta el monitoreo del oso que lidera Parques.</div>'}
         </aside>
       </div>
     </main>`;
@@ -520,7 +547,7 @@
           ${fila('Personas', c.totalPersonas, 'fila-fuerte')}
           <div class="fila fila-fuerte" style="align-items:center"><span>Tu guía</span><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">${avatarGuia(g, 'avatar-mini')}${esc(g.nombre)} ${etiquetaGuia(g)}</span></div>
           ${fila('Vehículo', esc(veh.label) + (veh.tarifa ? ' · ' + fmt(c.vehiculo) : ''), 'fila-fuerte')}
-          ${g.externo ? fila(`Recargo de conservación ${T.recargoPct} %`, fmt(c.recargo), 'fila-recargo') : ''}
+          ${c.recargo > 0 ? fila(`Recargo de conservación ${T.recargoPct} %`, fmt(c.recargo), 'fila-recargo') : ''}
           <div class="fila" style="border-top:1px solid var(--linea);padding-top:10px"><span>${solicitud ? 'Total a pagar' : 'Total pagado'}</span><span style="font-weight:700">${fmt(c.total)}</span></div>
         </div>
       </section>
@@ -744,6 +771,10 @@
       case 'scroll': return desplazarA(el.dataset.target);
       case 'filtro': return setState({ filtro: el.dataset.valor });
       case 'idioma': return setState({ idioma: el.dataset.valor });
+      case 'ver-todos': {
+        if (state.verTodos) scrollPendiente = 'tit-guias';
+        return setState({ verTodos: !state.verTodos });
+      }
       case 'ruta': return ir('ruta', { ruta: el.dataset.id });
       case 'guia': return setState({ sel: el.dataset.id });
       case 'info': {

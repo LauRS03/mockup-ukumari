@@ -67,7 +67,7 @@ Sin las variables de Google la app arranca en **modo demo**: todo el flujo funci
 Otros comandos:
 
 - `npm run dev`: reinicia el servidor solo cuando cambias un archivo del servidor.
-- `npm test`: verifica el cálculo de tarifas (5 adultos con guía local = $305.000; con guía externo = $329.000) y el orden de la balanza de rotación.
+- `npm test`: verifica el cálculo de tarifas (5 adultos = $305.000; sin recargo, el guía externo cuesta lo mismo), el reparto de la guianza, el balance 50/50 de mujeres y hombres, el tope del 20 % de guías externos, el orden de la balanza de rotación y la encuesta.
 
 ---
 
@@ -216,7 +216,8 @@ Todas están en [`.env.example`](.env.example) con comentarios. Si una variable 
 | `TARIFA_GUIANZA` | `120000` | **Ejemplo.** Tarifa por grupo. |
 | `GUIANZA_POR_GUIA` | `false` | Si `true`, la guianza se cobra por cada guía (grupos de más de 10). |
 | `POLIZA_POR_PERSONA` | `8000` | **Ejemplo.** No hay convenio todavía. |
-| `RECARGO_EXTERNO_PORCENTAJE` | `20` | Recargo de conservación sobre la guianza si el guía es externo. |
+| `RECARGO_EXTERNO_PORCENTAJE` | `0` | Recargo de conservación sobre la guianza si el guía es externo. **Hoy está desactivado (0).** La propuesta original usaba 20; si se pone un valor mayor que 0 vuelven el cobro y todos los textos del fondo de conservación. |
+| `REPARTO_GUIANZA` | `Guía:70,Fondo comunitario:20,Formación de guías:5,Gestión de la asociación:5` | Cómo reparte la organización comunitaria el pago de la guianza (**ejemplo**). Se muestra en "¿A dónde va tu pago?". Debe sumar 100. |
 | `MAX_PERSONAS_POR_GUIA` | `10` | Define cuántos guías se asignan. |
 | `MAX_PERSONAS_POR_CATEGORIA` | `40` | Tope por rango de edad en una reserva. |
 
@@ -249,9 +250,9 @@ Los datos con estructura (listas) están en [`data/catalogo.json`](data/catalogo
 - `estado`: `abierta`, `llena` o `suspendida`. Solo las `abierta` con `cupos > 0` se pueden reservar.
 - `cupos` / `capacidad`: cupos libres y totales (hoy son de ejemplo y no cambian con la fecha).
 
-**Guías** (`guias`): `externo: true/false` decide la etiqueta "GUÍA LOCAL" / "GUÍA EXTERNO" y el recargo. `servicios` es el número de servicios del mes: la página los ordena con la **balanza de rotación** (primero los locales con menos servicios, después los externos). `idiomas` alimenta el filtro Español / Inglés (escribe los idiomas en español). `organizacion` es quien recibe el pago de la guianza. `genero` (`mujer` / `hombre`) ajusta los textos ("autorizado" / "autorizada"); hoy hay 4 guías mujeres y 4 hombres.
+**Guías** (`guias`): `externo: true/false` decide la etiqueta "GUÍA LOCAL" / "GUÍA EXTERNO" (y el recargo, si está activo). `servicios` es el número de servicios del mes: la página los ordena con la **balanza de rotación** (primero los locales con menos servicios, después los externos). `idiomas` alimenta el filtro Español / Inglés (escribe los idiomas en español). `organizacion` es quien recibe el pago de la guianza. `genero` (`mujer` / `hombre`) ajusta los textos ("autorizado" / "autorizada"); hoy hay **22 guías: 11 mujeres y 11 hombres**, 18 locales y 4 externos (18 %, dentro del tope del 20 %). La página muestra los 6 primeros por turno y el botón "Ver N guías más".
 
-- **Foto (`foto`)**: si es `null`, se muestra un círculo con las `iniciales`. Yolanda Rincón, Diana Guerrero y Natalia Cárdenas aún no tienen foto.
+- **Foto (`foto`)**: si es `null`, se muestra un círculo con las `iniciales`. Hoy todos tienen foto.
 - **Calificaciones por tema (`calificaciones`)**: no hay una nota global, sino una por cada tema de `criterios` (al inicio del archivo): oso andino, aves y fauna, plantas del páramo, idiomas, seguridad y primeros auxilios, trato con el grupo. Cada valor va de 1 a 5. `resenas` es el número de reseñas. Para agregar o cambiar temas, edita `criterios` y usa el mismo `id` en `calificaciones`.
 - **`comentarios`** (`autor`, `ciudad`, `fecha`, `texto`): se despliegan con "Ver comentarios".
 - **"Conoce sobre mí"**: el botón muestra `sobreMi` (presentación en primera persona), `procedencia` (dónde vive) y qué significa ser guía local (vive en el parque o en un sector cercano) o externo (viene de fuera del territorio y su reserva suma el recargo de conservación).
@@ -326,7 +327,7 @@ Notas:
 
 Lista de verificación tomada del handoff:
 
-- [x] **Fotos de guías** (`public/img/carlos.jpg`, `marleny.jpg`, `jhon.jpg`, `wilson.jpg`, `edgar.jpg`, `daniel.jpg`, `camilo.jpg`): ya no son de personas reales; son recortes de una foto grupal generada con IA. Siguen siendo marcadores: cuando existan los guías reales, usar sus fotos con su autorización. Para cambiar una, reemplaza el archivo por un retrato cuadrado (256 × 256 px basta) con la cara centrada, porque se muestra en círculo.
+- [x] **Fotos de guías** (las de los 22 guías en `public/img/`): ya no son de personas reales; son recortes de dos fotos grupales generadas con IA. Siguen siendo marcadores: cuando existan los guías reales, usar sus fotos con su autorización. Para cambiar una, reemplaza el archivo por un retrato cuadrado (256 × 256 px basta) con la cara centrada, porque se muestra en círculo.
 - [x] **`public/img/laguna_seca.jpg`**: se recortó la franja inferior donde estaba el logo de Yataros Adventures. Confirmar igual los derechos de uso de la foto.
 - [ ] Confirmar los derechos de uso de las demás fotos.
 - [ ] Reemplazar en `data/catalogo.json` los guías, cupos, servicios del mes y asignación a organizaciones (todos inventados).

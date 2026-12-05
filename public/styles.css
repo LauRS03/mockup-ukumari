@@ -181,6 +181,7 @@ button.tarjeta-ruta:hover, button.tarjeta-exp:hover { transform: translateY(-2px
 .criterio .barra { height: 6px; border-radius: 999px; background: #EEE8D8; overflow: hidden; }
 .criterio .barra i { display: block; height: 100%; border-radius: 999px; background: var(--musgo); }
 .criterio b { font-size: 13px; color: var(--tinta); min-width: 24px; text-align: right; }
+.ver-mas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .criterios-nota { font-size: 12px; color: var(--texto2); }
 .guia-extra { flex: 1 1 100%; border-top: 1px solid var(--linea); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
 .guia-ver { font-size: 14px; align-self: flex-start; }
@@ -199,6 +200,14 @@ button.tarjeta-ruta:hover, button.tarjeta-exp:hover { transform: translateY(-2px
 .fila > span:first-child { color: var(--texto2); }
 .fila > span:last-child { text-align: right; white-space: nowrap; }
 .fila-fuerte > span:last-child { font-weight: 600; white-space: normal; }
+.pago { display: flex; flex-direction: column; gap: 3px; padding-bottom: 10px; border-bottom: 1px solid var(--linea); }
+.pago .fila > span:first-child { color: var(--tinta); }
+.pago .fila b { font-weight: 600; }
+.pago-quien { font-size: 13px; color: var(--musgo); font-weight: 600; }
+.pago-para { font-size: 13px; color: var(--texto2); line-height: 1.45; }
+.pago-reparto { list-style: none; margin: 4px 0 2px; padding: 8px 10px; background: #FBF8F1; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto3); }
+.pago-reparto li { display: flex; justify-content: space-between; gap: 10px; }
+.pago-reparto li span:last-child { white-space: nowrap; }
 .fila-recargo { background: var(--ext-bg); color: var(--ext-fg); border-radius: 8px; padding: 8px 10px; }
 .fila-recargo > span { color: var(--ext-fg) !important; font-weight: 700; }
 .fila-total { font-weight: 700; font-size: 18px; border-top: 1px solid var(--linea); padding-top: 12px; }

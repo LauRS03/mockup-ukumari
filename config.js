@@ -47,7 +47,16 @@ const fechaPorDefecto = Math.max(0, fechas.findIndex((f) => f.iso === str('FECHA
 const catalogoPath = path.resolve(__dirname, str('CATALOGO_PATH', 'data/catalogo.json'));
 const catalogo = JSON.parse(fs.readFileSync(catalogoPath, 'utf8'));
 
-const recargoPct = num('RECARGO_EXTERNO_PORCENTAJE', 20);
+const recargoPct = num('RECARGO_EXTERNO_PORCENTAJE', 0);
+
+const repartoGuianza = str('REPARTO_GUIANZA', 'Guía:70,Fondo comunitario:20,Formación de guías:5,Gestión de la asociación:5')
+  .split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
+    const i = s.lastIndexOf(':');
+    const pct = Number(s.slice(i + 1));
+    if (i < 1 || !Number.isFinite(pct)) throw new Error(`REPARTO_GUIANZA mal escrito en "${s}" (usa Concepto:porcentaje)`);
+    return { concepto: s.slice(0, i).trim(), pct };
+  });
+if (repartoGuianza.length && repartoGuianza.reduce((t, r) => t + r.pct, 0) !== 100) throw new Error('REPARTO_GUIANZA debe sumar 100');
 
 // Balanza de rotación: primero locales con menos servicios, luego externos.
 const porServicios = (a, b) => a.servicios - b.servicios;
@@ -55,7 +64,7 @@ const locales = catalogo.guias.filter((g) => !g.externo).sort(porServicios);
 const externos = catalogo.guias.filter((g) => g.externo).sort(porServicios);
 const guias = [
   ...locales.map((g, i) => ({ ...g, turno: `Turno ${i + 1}`, nota: g.nota || 'Guía comunitario certificado.' })),
-  ...externos.map((g) => ({ ...g, turno: g.cupoExterno || 'Cupo externo', nota: `${g.nota ? g.nota + ' ' : ''}Aplica recargo del ${recargoPct} %.` }))
+  ...externos.map((g) => ({ ...g, turno: g.cupoExterno || 'Cupo externo', nota: [g.nota, recargoPct > 0 ? `Aplica recargo del ${recargoPct} %.` : ''].filter(Boolean).join(' ') }))
 ];
 
 const config = {
@@ -113,6 +122,7 @@ const config = {
     notaVehiculosGeneral: catalogo.notaVehiculosGeneral,
     rutas: catalogo.rutas,
     criterios: catalogo.criterios || [],
+    repartoGuianza,
     guias,
     experiencias: catalogo.experiencias
   }

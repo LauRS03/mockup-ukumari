@@ -191,6 +191,87 @@
   ],
   "guias": [
     {
+      "id": "g15",
+      "nombre": "Rafael Moreno",
+      "iniciales": "RM",
+      "genero": "hombre",
+      "rol": "Baquiano · rastros del oso y plantas",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 1,
+      "foto": "/img/rafael.jpg",
+      "calificaciones": {
+        "oso": 5.0,
+        "aves": 4.4,
+        "plantas": 4.8,
+        "idiomas": 3.2,
+        "seguridad": 4.7,
+        "trato": 4.8
+      },
+      "resenas": 41,
+      "comentarios": [
+        {
+          "autor": "Mónica L.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "texto": "Don Rafael nos mostró un comedero del oso y nos explicó cómo distinguir sus huellas. Inolvidable."
+        },
+        {
+          "autor": "Jorge E.",
+          "ciudad": "Tunja",
+          "fecha": "septiembre 2026",
+          "texto": "Habla despacio y con mucha sabiduría. Se nota que el páramo es su casa."
+        }
+      ],
+      "procedencia": "Vive en una finca dentro del área del parque, en el sector Monterredondo.",
+      "sobreMi": "He visto al oso andino muchas veces en mi vida. Enseño a reconocer sus huellas y sus comederos, y a respetar su espacio."
+    },
+    {
+      "id": "g20",
+      "nombre": "Valentina Ríos",
+      "iniciales": "VR",
+      "genero": "mujer",
+      "rol": "Guía juvenil · observación de aves",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": false,
+      "servicios": 1,
+      "foto": "/img/valentina.jpg",
+      "calificaciones": {
+        "oso": 4.3,
+        "aves": 4.9,
+        "plantas": 4.3,
+        "idiomas": 4.4,
+        "seguridad": 4.5,
+        "trato": 4.9
+      },
+      "resenas": 14,
+      "comentarios": [
+        {
+          "autor": "Daniela G.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "texto": "Valentina reconoce las aves por el canto. Muy paciente con los niños."
+        },
+        {
+          "autor": "Tom B.",
+          "ciudad": "Dublín",
+          "fecha": "octubre 2026",
+          "texto": "Great energy and very good English. We saw so many birds!"
+        }
+      ],
+      "procedencia": "Vive en Fómeque, en una vereda del sector Monterredondo.",
+      "sobreMi": "Soy la menor de una familia de guías. Aprendí a reconocer las aves por su canto antes que por su color."
+    },
+    {
       "id": "g1",
       "nombre": "Carlos Romero",
       "iniciales": "CR",
@@ -251,7 +332,7 @@
       ],
       "externo": false,
       "servicios": 2,
-      "foto": null,
+      "foto": "/img/yolanda.jpg",
       "calificaciones": {
         "oso": 4.4,
         "aves": 4.2,
@@ -283,6 +364,47 @@
       ],
       "procedencia": "Vive en una vereda de Guasca, cerca del puesto de control Piedras Gordas.",
       "sobreMi": "Soy guía de senderos y brigadista de primeros auxilios. Mi prioridad es que todos disfruten el páramo y regresen bien a casa. Aprendí inglés con los visitantes y en cursos del SENA."
+    },
+    {
+      "id": "g12",
+      "nombre": "Andrés Beltrán",
+      "iniciales": "AB",
+      "genero": "hombre",
+      "rol": "Guía juvenil · fotografía de naturaleza",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": false,
+      "servicios": 2,
+      "foto": "/img/andres.jpg",
+      "calificaciones": {
+        "oso": 4.3,
+        "aves": 4.5,
+        "plantas": 4.2,
+        "idiomas": 4.4,
+        "seguridad": 4.5,
+        "trato": 4.8
+      },
+      "resenas": 17,
+      "comentarios": [
+        {
+          "autor": "Paula C.",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "texto": "Andrés nos ayudó a tomar fotos increíbles sin acercarnos a los animales."
+        },
+        {
+          "autor": "Luis F.",
+          "ciudad": "Medellín",
+          "fecha": "agosto 2026",
+          "texto": "Joven, alegre y muy responsable con las reglas del parque."
+        }
+      ],
+      "procedencia": "Vive en Fómeque, en una vereda vecina del sector Monterredondo.",
+      "sobreMi": "Me formé en el programa de guías jóvenes. Me encanta ayudar a los visitantes a tomar buenas fotos sin molestar a la fauna."
     },
     {
       "id": "g2",
@@ -329,6 +451,169 @@
         "trato": 4.9
       },
       "sobreMi": "Soy sabedora de plantas medicinales. Comparto los remedios y las historias que me enseñaron mi mamá y mi abuela, y lo que significa el agua del páramo para nosotros."
+    },
+    {
+      "id": "g14",
+      "nombre": "Esteban Caicedo",
+      "iniciales": "EC",
+      "genero": "hombre",
+      "rol": "Guía de alta montaña · primeros auxilios",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": false,
+      "servicios": 3,
+      "foto": "/img/esteban.jpg",
+      "calificaciones": {
+        "oso": 4.4,
+        "aves": 4.2,
+        "plantas": 4.1,
+        "idiomas": 4.5,
+        "seguridad": 5.0,
+        "trato": 4.8
+      },
+      "resenas": 26,
+      "comentarios": [
+        {
+          "autor": "Carolina M.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "texto": "Esteban cuidó del grupo todo el tiempo. Cuando una persona se mareó por la altura, supo qué hacer."
+        },
+        {
+          "autor": "Peter H.",
+          "ciudad": "Ámsterdam",
+          "fecha": "octubre 2026",
+          "texto": "Very professional and friendly. Felt totally safe."
+        }
+      ],
+      "procedencia": "Vive en Guasca desde hace 12 años, cerca del puesto de control Piedras Gordas. Llegó de Quibdó y hoy es parte de la asociación.",
+      "sobreMi": "Soy brigadista y guía de alta montaña. Me aseguro de que el grupo camine a su ritmo y con seguridad."
+    },
+    {
+      "id": "g18",
+      "nombre": "Ana Lucía Bernal",
+      "iniciales": "AL",
+      "genero": "mujer",
+      "rol": "Sabedora · cocina tradicional y plantas",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 3,
+      "foto": "/img/analucia.jpg",
+      "calificaciones": {
+        "oso": 4.2,
+        "aves": 3.9,
+        "plantas": 4.9,
+        "idiomas": 3.1,
+        "seguridad": 4.4,
+        "trato": 5.0
+      },
+      "resenas": 33,
+      "comentarios": [
+        {
+          "autor": "Familia Duarte",
+          "ciudad": "Chía",
+          "fecha": "noviembre 2026",
+          "texto": "Después de la caminata compartimos el fogón con doña Ana Lucía. Las papas nativas, una delicia."
+        },
+        {
+          "autor": "Andrea V.",
+          "ciudad": "Bogotá",
+          "fecha": "septiembre 2026",
+          "texto": "Sabe muchísimo de plantas. Nos contó para qué sirve cada hierba del camino."
+        }
+      ],
+      "procedencia": "Vive en una vereda de Guasca, a 15 minutos del sector Siecha.",
+      "sobreMi": "Mi cocina es parte del páramo: papas nativas, hierbas y recetas de mi familia. Guío el recorrido y luego compartimos un fogón campesino."
+    },
+    {
+      "id": "g13",
+      "nombre": "Mauricio Peña",
+      "iniciales": "MP",
+      "genero": "hombre",
+      "rol": "Observación de aves y mamíferos",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": false,
+      "servicios": 3,
+      "foto": "/img/mauricio.jpg",
+      "calificaciones": {
+        "oso": 4.6,
+        "aves": 5.0,
+        "plantas": 4.3,
+        "idiomas": 4.2,
+        "seguridad": 4.6,
+        "trato": 4.7
+      },
+      "resenas": 29,
+      "comentarios": [
+        {
+          "autor": "Ricardo S.",
+          "ciudad": "Cali",
+          "fecha": "noviembre 2026",
+          "texto": "Mauricio lleva un registro de todas las aves que ven. Vimos un venado a lo lejos."
+        },
+        {
+          "autor": "Emma R.",
+          "ciudad": "Londres",
+          "fecha": "julio 2026",
+          "texto": "Amazing birding guide, very patient with beginners."
+        }
+      ],
+      "procedencia": "Vive en una vereda de Guasca, a 20 minutos del sector Siecha.",
+      "sobreMi": "Paso más tiempo mirando por binoculares que por el celular. Llevo un registro de las aves que vemos en cada salida."
+    },
+    {
+      "id": "g19",
+      "nombre": "Gloria Patiño",
+      "iniciales": "GP",
+      "genero": "mujer",
+      "rol": "Guía de senderos · flora del páramo",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": false,
+      "servicios": 4,
+      "foto": "/img/gloria.jpg",
+      "calificaciones": {
+        "oso": 4.3,
+        "aves": 4.2,
+        "plantas": 5.0,
+        "idiomas": 4.3,
+        "seguridad": 4.6,
+        "trato": 4.8
+      },
+      "resenas": 21,
+      "comentarios": [
+        {
+          "autor": "Natalia R.",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "texto": "Gloria sabe todo sobre los frailejones. Ahora miro el páramo con otros ojos."
+        },
+        {
+          "autor": "Sergio P.",
+          "ciudad": "Bucaramanga",
+          "fecha": "agosto 2026",
+          "texto": "Muy clara, amable y puntual."
+        }
+      ],
+      "procedencia": "Vive en La Calera, en el límite del parque.",
+      "sobreMi": "Me apasionan los frailejones. Te cuento cuántos años tiene uno de dos metros y por qué no se deben tocar."
     },
     {
       "id": "g3",
@@ -391,7 +676,7 @@
       ],
       "externo": false,
       "servicios": 4,
-      "foto": null,
+      "foto": "/img/diana.jpg",
       "calificaciones": {
         "oso": 4.8,
         "aves": 4.5,
@@ -425,6 +710,168 @@
       "sobreMi": "Trabajo con la comunidad y Parques en el monitoreo del oso andino con cámaras trampa. Me encanta contar lo que hemos aprendido de él, en español o en inglés."
     },
     {
+      "id": "g16",
+      "nombre": "Nicolás Acosta",
+      "iniciales": "NA",
+      "genero": "hombre",
+      "rol": "Guía de lagunas · monitoreo del agua",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": false,
+      "servicios": 4,
+      "foto": "/img/nicolas.jpg",
+      "calificaciones": {
+        "oso": 4.2,
+        "aves": 4.3,
+        "plantas": 4.5,
+        "idiomas": 4.4,
+        "seguridad": 4.6,
+        "trato": 4.7
+      },
+      "resenas": 15,
+      "comentarios": [
+        {
+          "autor": "Juan Pablo O.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "texto": "Nicolás explicó por qué el agua de Bogotá depende de estas lagunas. Muy interesante."
+        },
+        {
+          "autor": "Lucía T.",
+          "ciudad": "Manizales",
+          "fecha": "septiembre 2026",
+          "texto": "Joven y muy bien preparado."
+        }
+      ],
+      "procedencia": "Vive en San Juanito (Meta), junto al sector La Paila.",
+      "sobreMi": "Estudio gestión ambiental y acompaño el monitoreo del agua de las lagunas. Explico por qué el páramo es una fábrica de agua."
+    },
+    {
+      "id": "g21",
+      "nombre": "Yeimy Palacios",
+      "iniciales": "YP",
+      "genero": "mujer",
+      "rol": "Intérprete ambiental · niños y familias",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": false,
+      "servicios": 5,
+      "foto": "/img/yeimy.jpg",
+      "calificaciones": {
+        "oso": 4.4,
+        "aves": 4.4,
+        "plantas": 4.5,
+        "idiomas": 4.5,
+        "seguridad": 4.7,
+        "trato": 5.0
+      },
+      "resenas": 23,
+      "comentarios": [
+        {
+          "autor": "Familia Rojas",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "texto": "Mis hijos no paraban de preguntar. Yeimy convirtió la caminata en un juego."
+        },
+        {
+          "autor": "Colegio San José",
+          "ciudad": "Sopó",
+          "fecha": "octubre 2026",
+          "texto": "Excelente con grupos escolares. Los niños aprendieron muchísimo."
+        }
+      ],
+      "procedencia": "Vive en Guasca desde hace 8 años. Llegó del Pacífico y hoy hace parte de la comunidad del sector Siecha.",
+      "sobreMi": "Trabajo con colegios y familias. Hago del recorrido un juego para que los niños aprendan a cuidar el páramo."
+    },
+    {
+      "id": "g11",
+      "nombre": "Hernando Rojas",
+      "iniciales": "HR",
+      "genero": "hombre",
+      "rol": "Sabedor · historia del territorio y caminos",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 5,
+      "foto": "/img/hernando.jpg",
+      "calificaciones": {
+        "oso": 4.6,
+        "aves": 4.1,
+        "plantas": 4.6,
+        "idiomas": 3.0,
+        "seguridad": 4.5,
+        "trato": 4.9
+      },
+      "resenas": 38,
+      "comentarios": [
+        {
+          "autor": "Gabriel M.",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "texto": "Don Hernando cuenta la historia de cada camino. Fue como viajar en el tiempo."
+        },
+        {
+          "autor": "Isabel Q.",
+          "ciudad": "Zipaquirá",
+          "fecha": "agosto 2026",
+          "texto": "Un sabedor de verdad. Muy cálido con el grupo."
+        }
+      ],
+      "procedencia": "Vive en una vereda de La Calera, junto al sector Palacio, donde nació hace 64 años.",
+      "sobreMi": "Conozco los caminos que usaban mis abuelos para cruzar el páramo. Cuento cómo era la vida aquí antes de que existiera el parque."
+    },
+    {
+      "id": "g22",
+      "nombre": "Claudia Vargas",
+      "iniciales": "CV",
+      "genero": "mujer",
+      "rol": "Primeros auxilios · rescate en montaña",
+      "organizacion": "Asociación Suasie",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 5,
+      "foto": "/img/claudia.jpg",
+      "calificaciones": {
+        "oso": 4.3,
+        "aves": 4.0,
+        "plantas": 4.2,
+        "idiomas": 3.4,
+        "seguridad": 5.0,
+        "trato": 4.8
+      },
+      "resenas": 20,
+      "comentarios": [
+        {
+          "autor": "Óscar L.",
+          "ciudad": "Bogotá",
+          "fecha": "noviembre 2026",
+          "texto": "Claudia es rescatista. Con ella el grupo se sintió muy seguro."
+        },
+        {
+          "autor": "Marcela D.",
+          "ciudad": "Tunja",
+          "fecha": "septiembre 2026",
+          "texto": "Atenta a cada persona del grupo, sobre todo a los mayores."
+        }
+      ],
+      "procedencia": "Vive en una vereda de Fómeque, dentro del área del parque.",
+      "sobreMi": "Soy rescatista voluntaria. Conozco cada tramo de los senderos y sé qué hacer si alguien se siente mal por la altura."
+    },
+    {
       "id": "g5",
       "nombre": "Wilson Torres",
       "iniciales": "WT",
@@ -435,7 +882,7 @@
         "Español"
       ],
       "externo": false,
-      "servicios": 5,
+      "servicios": 6,
       "foto": "/img/wilson.jpg",
       "resenas": 35,
       "comentarios": [
@@ -471,6 +918,90 @@
       "sobreMi": "Me encargo de que la caminata salga bien de principio a fin: horarios, caballos y logística. Conozco cada vereda del sector y sus historias."
     },
     {
+      "id": "g17",
+      "nombre": "Rosa Elvira Garzón",
+      "iniciales": "RG",
+      "genero": "mujer",
+      "rol": "Artesana · tejidos de lana y relatos",
+      "organizacion": "Asociación Turiandes",
+      "certificacion": "Cert. ecoturismo comunitario",
+      "idiomas": [
+        "Español"
+      ],
+      "externo": false,
+      "servicios": 6,
+      "foto": "/img/rosa.jpg",
+      "calificaciones": {
+        "oso": 4.1,
+        "aves": 3.9,
+        "plantas": 4.5,
+        "idiomas": 3.2,
+        "seguridad": 4.4,
+        "trato": 5.0
+      },
+      "resenas": 25,
+      "comentarios": [
+        {
+          "autor": "Ana M.",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "texto": "Doña Rosa nos enseñó a tejer un pedacito con lana de la vereda. Hermoso."
+        },
+        {
+          "autor": "Clara P.",
+          "ciudad": "Chía",
+          "fecha": "agosto 2026",
+          "texto": "Sus relatos sobre la vida en el páramo son lo mejor del recorrido."
+        }
+      ],
+      "procedencia": "Vive en una vereda de Fómeque, cerca del sector La Paila.",
+      "sobreMi": "Tejo desde niña con lana de las ovejas de la vereda. En el recorrido cuento las historias que hay detrás de cada tejido."
+    },
+    {
+      "id": "g24",
+      "nombre": "Sofía Mejía",
+      "iniciales": "SM",
+      "genero": "mujer",
+      "rol": "Guía bilingüe · turismo de naturaleza",
+      "organizacion": "Agencia aliada",
+      "certificacion": "Autorizada por Parques",
+      "idiomas": [
+        "Español",
+        "Inglés",
+        "Francés"
+      ],
+      "externo": true,
+      "servicios": 1,
+      "foto": "/img/sofia.jpg",
+      "calificaciones": {
+        "oso": 4.0,
+        "aves": 4.4,
+        "plantas": 4.1,
+        "idiomas": 5.0,
+        "seguridad": 4.5,
+        "trato": 4.7
+      },
+      "resenas": 22,
+      "comentarios": [
+        {
+          "autor": "Claire D.",
+          "ciudad": "Lyon",
+          "fecha": "noviembre 2026",
+          "texto": "Sofía parle très bien français. Merci pour cette belle journée !"
+        },
+        {
+          "autor": "Mateo G.",
+          "ciudad": "Bogotá",
+          "fecha": "septiembre 2026",
+          "texto": "Ideal para grupos con amigos extranjeros."
+        }
+      ],
+      "procedencia": "Vive en Bogotá. Acompaña a viajeros extranjeros en rutas de naturaleza por Colombia.",
+      "sobreMi": "Hablo español, inglés y francés. Me gusta que los visitantes de otros países entiendan por qué este páramo es tan especial.",
+      "cupoExterno": "Cupo externo (máx. 20 %)",
+      "nota": "Disponible por cupo externo."
+    },
+    {
       "id": "g4",
       "nombre": "Daniel Ortiz",
       "iniciales": "DO",
@@ -483,7 +1014,7 @@
       ],
       "externo": true,
       "servicios": 2,
-      "cupoExterno": "Cupo externo 2 de 5",
+      "cupoExterno": "Cupo externo (máx. 20 %)",
       "nota": "Disponible por cupo externo.",
       "foto": "/img/daniel.jpg",
       "resenas": 40,
@@ -520,6 +1051,49 @@
       "sobreMi": "Soy guía bilingüe y fotógrafo de aves. Acompaño a grupos de visitantes extranjeros en varios parques del país."
     },
     {
+      "id": "g23",
+      "nombre": "Martín Herrera",
+      "iniciales": "MH",
+      "genero": "hombre",
+      "rol": "Guía de montaña · grupos grandes",
+      "organizacion": "Agencia aliada",
+      "certificacion": "Autorizado por Parques",
+      "idiomas": [
+        "Español",
+        "Inglés"
+      ],
+      "externo": true,
+      "servicios": 2,
+      "foto": "/img/martin.jpg",
+      "calificaciones": {
+        "oso": 3.9,
+        "aves": 4.1,
+        "plantas": 4.0,
+        "idiomas": 4.6,
+        "seguridad": 4.8,
+        "trato": 4.5
+      },
+      "resenas": 30,
+      "comentarios": [
+        {
+          "autor": "Empresa Andina",
+          "ciudad": "Bogotá",
+          "fecha": "octubre 2026",
+          "texto": "Martín coordinó muy bien un grupo de 18 personas de la empresa."
+        },
+        {
+          "autor": "Felipe R.",
+          "ciudad": "Bogotá",
+          "fecha": "agosto 2026",
+          "texto": "Muy organizado y puntual, aunque menos historias locales."
+        }
+      ],
+      "procedencia": "Vive en Bogotá. Guía grupos de senderismo en varios páramos del país.",
+      "sobreMi": "Soy guía de montaña certificado. Trabajo con una agencia y acompaño grupos grandes y empresas.",
+      "cupoExterno": "Cupo externo (máx. 20 %)",
+      "nota": "Disponible por cupo externo."
+    },
+    {
       "id": "g10",
       "nombre": "Natalia Cárdenas",
       "iniciales": "NC",
@@ -533,9 +1107,9 @@
       ],
       "externo": true,
       "servicios": 3,
-      "cupoExterno": "Cupo externo 2 de 5",
+      "cupoExterno": "Cupo externo (máx. 20 %)",
       "nota": "Disponible por cupo externo.",
-      "foto": null,
+      "foto": "/img/natalia.jpg",
       "calificaciones": {
         "oso": 4.0,
         "aves": 4.3,
