@@ -395,6 +395,8 @@ Lista de verificación tomada del handoff:
 | `POST` | `/api/encuestas` | Valida las respuestas con las mismas reglas del navegador y agrega la fila en la pestaña de encuestas. Responde `{ id }` (por ejemplo `ENC-S5-0001`). Mismo límite por IP. |
 | `GET` | `/api/salud` | `{ ok, almacen }` para revisar si está conectada a la hoja. |
 
+**Desplegables:** la información larga va en desplegables (`<details>`) con un resumen de una línea. En la ruta: "El recorrido", "Actividades", "¿Veré al oso andino?" y "Reglas". En cada guía, "Conoce sobre mí" (presentación, calificaciones por tema y comentarios). En la reserva y la confirmación: qué cubre la póliza, para qué es cada pago, qué pasa si el guía no puede ir y qué esperar del oso. Se recuerda cuáles están abiertos aunque la página se actualice. Elegir guía sigue a la vista, porque es la tarea principal.
+
 **Navegación:** el estado del visitante vive en un solo objeto (`step`, fecha, personas por categoría, vehículo, guía, ruta, borrador de la encuesta), como en el prototipo. Cada pantalla tiene su URL (`#/`, `#/ruta/siecha`, `#/reserva`, `#/confirmacion`, `#/encuesta`), así que el botón Atrás del navegador funciona. El estado se guarda en `sessionStorage` (se borra al cerrar la pestaña); los datos personales se borran apenas se confirma la reserva.
 
 **Diferencias con el mockup:**

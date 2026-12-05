@@ -186,8 +186,34 @@ button.tarjeta-ruta:hover .enlace-flecha, button.tarjeta-exp:hover .enlace-flech
 .criterio .barra { height: 6px; border-radius: 999px; background: #EEE8D8; overflow: hidden; }
 .criterio .barra i { display: block; height: 100%; border-radius: 999px; background: var(--musgo); }
 .criterio b { font-size: 13px; color: var(--tinta); min-width: 24px; text-align: right; }
-.expectativa { border-left: 6px solid var(--ocre); }
-.expectativa p { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--texto3); }
+/* Desplegables */
+.desplegable { background: #FFFFFF; border: 1px solid var(--borde); border-radius: 14px; }
+.desplegable + .desplegable { margin-top: 10px; }
+.desplegable > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t f" "r f"; column-gap: 12px; align-items: center; min-height: 56px; padding: 12px 18px; border-radius: 14px; }
+.desplegable > summary::-webkit-details-marker { display: none; }
+.desplegable > summary::after { content: ''; grid-area: f; width: 10px; height: 10px; border-right: 2.5px solid var(--bosque); border-bottom: 2.5px solid var(--bosque); transform: rotate(45deg); margin: 0 4px 4px 0; transition: transform .15s ease; }
+.desplegable[open] > summary::after { transform: rotate(-135deg); margin: 4px 4px 0 0; }
+.desplegable > summary:hover { background: #FBF8F1; }
+.desp-titulo { grid-area: t; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 18px; color: var(--tinta); }
+.desp-resumen { grid-area: r; font-size: 13px; color: var(--texto2); margin-top: 2px; }
+.desp-cuerpo { padding: 2px 18px 18px; }
+.desp-texto { margin: 0; font-size: 15px; line-height: 1.6; color: var(--texto3); }
+.desp-lista { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; color: var(--texto3); }
+.info-sendero { display: flex; flex-direction: column; }
+.desp-grupo { display: flex; flex-direction: column; margin-top: 14px; }
+.desp-perfil { background: #FBF8F1; border-color: var(--linea); }
+.desp-perfil > summary { min-height: 48px; padding: 8px 14px; }
+.desp-perfil .desp-titulo { font-size: 15px; color: var(--bosque); }
+.desp-perfil .desp-cuerpo { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.desp-compacto > summary { min-height: 44px; padding: 8px 12px; }
+.desp-compacto .desp-titulo { font-size: 15px; }
+.desp-compacto .desp-cuerpo { padding: 0 12px 12px; }
+.incluida + .desplegable { margin-top: 12px; }
+.desp-cuerpo > .politica { margin: 0; background: transparent; border: 0; padding: 0; }
+.para-que { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--texto3); display: flex; flex-direction: column; gap: 8px; }
+.guia-resumen { font-size: 13px; color: var(--musgo); font-weight: 600; margin-top: 6px; }
+.perfil-bloque { display: flex; flex-direction: column; gap: 8px; }
+.conf-cols > .desp-grupo, section.desp-grupo { margin-top: 0; }
 .politica { margin-top: 14px; background: #FBF8F1; border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.55; color: var(--texto3); }
 .politica b:first-child { color: var(--tinta); font-size: 15px; }
 .politica p { margin: 6px 0 0; }
@@ -307,6 +333,9 @@ button.tarjeta-ruta:hover .enlace-flecha, button.tarjeta-exp:hover .enlace-flech
   .portada-ruta h1 { font-size: 30px; }
   .portada-ruta p { font-size: 14px; }
   .guia-turno { flex: 1 1 100%; }
+  .guia { gap: 12px; }
+  .guia > .avatar { width: 56px; height: 56px; flex-basis: 56px; }
+  .guia-info { flex-basis: 180px; }
   .criterios { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
   .guia .btn { flex: 1 1 100%; }
   .oso img { height: 240px; }
