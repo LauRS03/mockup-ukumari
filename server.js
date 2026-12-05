@@ -93,6 +93,7 @@ function validar(body) {
 
   const guia = pub.guias.find((g) => g.id === b.guia);
   if (!guia) errores.push('El guía no existe.');
+  else if (ruta && guia.rutas && !guia.rutas.includes(ruta.id)) errores.push(`${guia.nombre} no guía la ruta ${ruta.nombre}. Elige otro guía.`);
 
   const personas = Array.isArray(b.personas) ? b.personas : [];
   const nCats = pub.tarifas.categorias.length;

@@ -53,7 +53,6 @@
       "estado": "abierta",
       "cupos": 12,
       "capacidad": 30,
-      "guiasTexto": "6 guías locales con turno",
       "actividades": [
         "Caminata interpretativa",
         "Lectura de rastros del oso",
@@ -99,7 +98,6 @@
       "estado": "abierta",
       "cupos": 8,
       "capacidad": 25,
-      "guiasTexto": "4 guías locales con turno",
       "actividades": [
         "Caminata interpretativa",
         "Frailejones y relatos del páramo",
@@ -133,7 +131,6 @@
       "estado": "abierta",
       "cupos": 20,
       "capacidad": 30,
-      "guiasTexto": "8 guías locales con turno",
       "actividades": [
         "Caminata interpretativa",
         "Rastros del oso con baquiano"
@@ -207,7 +204,6 @@
       "estado": "abierta",
       "cupos": 15,
       "capacidad": 30,
-      "guiasTexto": "5 guías locales con turno",
       "actividades": [
         "Caminata interpretativa",
         "Amanecer de aves",
@@ -292,7 +288,15 @@
         }
       ],
       "procedencia": "Vive en una finca dentro del área del parque, en el sector Monterredondo.",
-      "sobreMi": "He visto al oso andino muchas veces en mi vida. Enseño a reconocer sus huellas y sus comederos, y a respetar su espacio."
+      "sobreMi": "He visto al oso andino muchas veces en mi vida. Enseño a reconocer sus huellas y sus comederos, y a respetar su espacio.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g20",
@@ -333,7 +337,15 @@
         }
       ],
       "procedencia": "Vive en Fómeque, en una vereda del sector Monterredondo.",
-      "sobreMi": "Soy la menor de una familia de guías. Aprendí a reconocer las aves por su canto antes que por su color."
+      "sobreMi": "Soy la menor de una familia de guías. Aprendí a reconocer las aves por su canto antes que por su color.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g1",
@@ -380,7 +392,15 @@
         "seguridad": 4.7,
         "trato": 4.8
       },
-      "sobreMi": "Crecí entre frailejones y aprendí de mi abuelo a leer las huellas del oso. Me gusta mostrar cómo vive y por qué hay que cuidarlo. Hablo inglés básico."
+      "sobreMi": "Crecí entre frailejones y aprendí de mi abuelo a leer las huellas del oso. Me gusta mostrar cómo vive y por qué hay que cuidarlo. Hablo inglés básico.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g8",
@@ -427,7 +447,13 @@
         }
       ],
       "procedencia": "Vive en una vereda de Guasca, cerca del puesto de control Piedras Gordas.",
-      "sobreMi": "Soy guía de senderos y brigadista de primeros auxilios. Mi prioridad es que todos disfruten el páramo y regresen bien a casa. Aprendí inglés con los visitantes y en cursos del SENA."
+      "sobreMi": "Soy guía de senderos y brigadista de primeros auxilios. Mi prioridad es que todos disfruten el páramo y regresen bien a casa. Aprendí inglés con los visitantes y en cursos del SENA.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "laguna-seca",
+        "buitrago"
+      ]
     },
     {
       "id": "g12",
@@ -468,7 +494,14 @@
         }
       ],
       "procedencia": "Vive en Fómeque, en una vereda vecina del sector Monterredondo.",
-      "sobreMi": "Me formé en el programa de guías jóvenes. Me encanta ayudar a los visitantes a tomar buenas fotos sin molestar a la fauna."
+      "sobreMi": "Me formé en el programa de guías jóvenes. Me encanta ayudar a los visitantes a tomar buenas fotos sin molestar a la fauna.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g2",
@@ -514,7 +547,15 @@
         "seguridad": 4.5,
         "trato": 4.9
       },
-      "sobreMi": "Soy sabedora de plantas medicinales. Comparto los remedios y las historias que me enseñaron mi mamá y mi abuela, y lo que significa el agua del páramo para nosotros."
+      "sobreMi": "Soy sabedora de plantas medicinales. Comparto los remedios y las historias que me enseñaron mi mamá y mi abuela, y lo que significa el agua del páramo para nosotros.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g14",
@@ -555,7 +596,14 @@
         }
       ],
       "procedencia": "Vive en Guasca desde hace 12 años, cerca del puesto de control Piedras Gordas. Llegó de Quibdó y hoy es parte de la asociación.",
-      "sobreMi": "Soy brigadista y guía de alta montaña. Me aseguro de que el grupo camine a su ritmo y con seguridad."
+      "sobreMi": "Soy brigadista y guía de alta montaña. Me aseguro de que el grupo camine a su ritmo y con seguridad.",
+      "rutas": [
+        "siecha",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g18",
@@ -595,7 +643,13 @@
         }
       ],
       "procedencia": "Vive en una vereda de Guasca, a 15 minutos del sector Siecha.",
-      "sobreMi": "Mi cocina es parte del páramo: papas nativas, hierbas y recetas de mi familia. Guío el recorrido y luego compartimos un fogón campesino."
+      "sobreMi": "Mi cocina es parte del páramo: papas nativas, hierbas y recetas de mi familia. Guío el recorrido y luego compartimos un fogón campesino.",
+      "rutas": [
+        "siecha",
+        "suasie",
+        "laguna-seca",
+        "buitrago"
+      ]
     },
     {
       "id": "g13",
@@ -636,7 +690,15 @@
         }
       ],
       "procedencia": "Vive en una vereda de Guasca, a 20 minutos del sector Siecha.",
-      "sobreMi": "Paso más tiempo mirando por binoculares que por el celular. Llevo un registro de las aves que vemos en cada salida."
+      "sobreMi": "Paso más tiempo mirando por binoculares que por el celular. Llevo un registro de las aves que vemos en cada salida.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g19",
@@ -677,7 +739,13 @@
         }
       ],
       "procedencia": "Vive en La Calera, en el límite del parque.",
-      "sobreMi": "Me apasionan los frailejones. Te cuento cuántos años tiene uno de dos metros y por qué no se deben tocar."
+      "sobreMi": "Me apasionan los frailejones. Te cuento cuántos años tiene uno de dos metros y por qué no se deben tocar.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "laguna-seca",
+        "buitrago"
+      ]
     },
     {
       "id": "g3",
@@ -724,7 +792,13 @@
         "seguridad": 4.8,
         "trato": 4.6
       },
-      "sobreMi": "Llevo diez años observando aves en Chingaza. Si tenemos suerte, te muestro colibríes y aves rapaces del páramo. Guío también en inglés."
+      "sobreMi": "Llevo diez años observando aves en Chingaza. Si tenemos suerte, te muestro colibríes y aves rapaces del páramo. Guío también en inglés.",
+      "rutas": [
+        "plantas-del-camino",
+        "suasie",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g9",
@@ -771,7 +845,15 @@
         }
       ],
       "procedencia": "Vive en una vereda de Fómeque, en la zona de influencia del parque.",
-      "sobreMi": "Trabajo con la comunidad y Parques en el monitoreo del oso andino con cámaras trampa. Me encanta contar lo que hemos aprendido de él, en español o en inglés."
+      "sobreMi": "Trabajo con la comunidad y Parques en el monitoreo del oso andino con cámaras trampa. Me encanta contar lo que hemos aprendido de él, en español o en inglés.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g16",
@@ -812,7 +894,13 @@
         }
       ],
       "procedencia": "Vive en San Juanito (Meta), junto al sector La Paila.",
-      "sobreMi": "Estudio gestión ambiental y acompaño el monitoreo del agua de las lagunas. Explico por qué el páramo es una fábrica de agua."
+      "sobreMi": "Estudio gestión ambiental y acompaño el monitoreo del agua de las lagunas. Explico por qué el páramo es una fábrica de agua.",
+      "rutas": [
+        "plantas-del-camino",
+        "suasie",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g21",
@@ -853,7 +941,13 @@
         }
       ],
       "procedencia": "Vive en Guasca desde hace 8 años. Llegó del Pacífico y hoy hace parte de la comunidad del sector Siecha.",
-      "sobreMi": "Trabajo con colegios y familias. Hago del recorrido un juego para que los niños aprendan a cuidar el páramo."
+      "sobreMi": "Trabajo con colegios y familias. Hago del recorrido un juego para que los niños aprendan a cuidar el páramo.",
+      "rutas": [
+        "siecha",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g11",
@@ -893,7 +987,14 @@
         }
       ],
       "procedencia": "Vive en una vereda de La Calera, junto al sector Palacio, donde nació hace 64 años.",
-      "sobreMi": "Conozco los caminos que usaban mis abuelos para cruzar el páramo. Cuento cómo era la vida aquí antes de que existiera el parque."
+      "sobreMi": "Conozco los caminos que usaban mis abuelos para cruzar el páramo. Cuento cómo era la vida aquí antes de que existiera el parque.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g22",
@@ -933,7 +1034,14 @@
         }
       ],
       "procedencia": "Vive en una vereda de Fómeque, dentro del área del parque.",
-      "sobreMi": "Soy rescatista voluntaria. Conozco cada tramo de los senderos y sé qué hacer si alguien se siente mal por la altura."
+      "sobreMi": "Soy rescatista voluntaria. Conozco cada tramo de los senderos y sé qué hacer si alguien se siente mal por la altura.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "chuza"
+      ]
     },
     {
       "id": "g5",
@@ -979,7 +1087,15 @@
         "seguridad": 4.8,
         "trato": 4.8
       },
-      "sobreMi": "Me encargo de que la caminata salga bien de principio a fin: horarios, caballos y logística. Conozco cada vereda del sector y sus historias."
+      "sobreMi": "Me encargo de que la caminata salga bien de principio a fin: horarios, caballos y logística. Conozco cada vereda del sector y sus historias.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g17",
@@ -1019,7 +1135,14 @@
         }
       ],
       "procedencia": "Vive en una vereda de Fómeque, cerca del sector La Paila.",
-      "sobreMi": "Tejo desde niña con lana de las ovejas de la vereda. En el recorrido cuento las historias que hay detrás de cada tejido."
+      "sobreMi": "Tejo desde niña con lana de las ovejas de la vereda. En el recorrido cuento las historias que hay detrás de cada tejido.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "chuza"
+      ]
     },
     {
       "id": "g24",
@@ -1063,7 +1186,13 @@
       "procedencia": "Vive en Bogotá. Acompaña a viajeros extranjeros en rutas de naturaleza por Colombia.",
       "sobreMi": "Hablo español, inglés y francés. Me gusta que los visitantes de otros países entiendan por qué este páramo es tan especial.",
       "cupoExterno": "Cupo externo (máx. 20 %)",
-      "nota": "Disponible por cupo externo."
+      "nota": "Disponible por cupo externo.",
+      "rutas": [
+        "siecha",
+        "suasie",
+        "laguna-seca",
+        "buitrago"
+      ]
     },
     {
       "id": "g4",
@@ -1112,7 +1241,14 @@
         "seguridad": 4.5,
         "trato": 4.6
       },
-      "sobreMi": "Soy guía bilingüe y fotógrafo de aves. Acompaño a grupos de visitantes extranjeros en varios parques del país."
+      "sobreMi": "Soy guía bilingüe y fotógrafo de aves. Acompaño a grupos de visitantes extranjeros en varios parques del país.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "laguna-seca",
+        "buitrago",
+        "chuza"
+      ]
     },
     {
       "id": "g23",
@@ -1155,7 +1291,13 @@
       "procedencia": "Vive en Bogotá. Guía grupos de senderismo en varios páramos del país.",
       "sobreMi": "Soy guía de montaña certificado. Trabajo con una agencia y acompaño grupos grandes y empresas.",
       "cupoExterno": "Cupo externo (máx. 20 %)",
-      "nota": "Disponible por cupo externo."
+      "nota": "Disponible por cupo externo.",
+      "rutas": [
+        "plantas-del-camino",
+        "suasie",
+        "laguna-seca",
+        "chuza"
+      ]
     },
     {
       "id": "g10",
@@ -1204,7 +1346,14 @@
         }
       ],
       "procedencia": "Vive en Medellín (Antioquia). Trabaja como guía profesional en varios parques del país.",
-      "sobreMi": "Soy bióloga e intérprete ambiental. Me gusta explicar cómo funciona el páramo y por qué de él depende buena parte del agua de Bogotá."
+      "sobreMi": "Soy bióloga e intérprete ambiental. Me gusta explicar cómo funciona el páramo y por qué de él depende buena parte del agua de Bogotá.",
+      "rutas": [
+        "siecha",
+        "plantas-del-camino",
+        "suasie",
+        "buitrago",
+        "chuza"
+      ]
     }
   ],
   "experiencias": [

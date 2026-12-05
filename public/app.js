@@ -86,7 +86,9 @@
     const hash = step === 'ruta' ? '#/ruta/' + (extra.ruta || state.ruta)
       : step === 'experiencia' ? '#/experiencia/' + (extra.exp || state.exp)
       : hashes[step] || '#/';
-    setState({ ...extra, step }, { render: false });
+    const cambios = { ...extra, step };
+    if (step === 'ruta') cambios.sel = guiaParaRuta(extra.ruta || state.ruta, state.sel);
+    setState(cambios, { render: false });
     if (location.hash !== hash) location.hash = hash;
     else render();
   }
@@ -94,6 +96,7 @@
     const h = leerHash();
     if (h.step === 'reserva' && !rutaReservable(rutaActual())) return ir('home');
     if (h.step === 'encuesta' && state.step !== 'encuesta') h.encOk = null;
+    if (h.step === 'ruta') h.sel = guiaParaRuta(h.ruta, state.sel);
     setState(h);
   });
 
@@ -102,6 +105,22 @@
   const fecha = () => CFG.fechas[state.d];
   const rutaActual = () => CFG.rutas.find((r) => r.id === state.ruta);
   const guiaActual = () => CFG.guias.find((g) => g.id === state.sel);
+  // Guías que trabajan una ruta, en orden de rotación (locales por servicios, luego externos).
+  const guiasDeRuta = (rutaId) => CFG.guias.filter((g) => !g.rutas || g.rutas.includes(rutaId));
+  function guiaParaRuta(rutaId, sel) {
+    const lista = guiasDeRuta(rutaId);
+    return lista.some((g) => g.id === sel) ? sel : (lista[0] && lista[0].id) || sel;
+  }
+  // El turno se numera dentro de cada ruta, para que no salte números.
+  function turnosDeRuta(rutaId) {
+    let n = 0;
+    return Object.fromEntries(guiasDeRuta(rutaId).map((g) => [g.id, g.externo ? g.turno : `Turno ${++n}`]));
+  }
+  function textoGuiasRuta(r) {
+    const lista = guiasDeRuta(r.id);
+    const ext = lista.filter((g) => g.externo).length;
+    return `${lista.length} guías: ${lista.length - ext} locales y ${ext} ${ext === 1 ? 'externo' : 'externos'}`;
+  }
   const rutaReservable = (r) => !!r && r.estado === 'abierta' && r.cupos > 0;
   const calculo = () => Calc.calcular(T, state.a, state.veh, guiaActual().externo, state.tipo);
   const C = T.compartida;
@@ -395,7 +414,7 @@
                 <h3>${esc(r.nombre)}</h3>
                 <div class="muted" style="font-size:14px">${esc(r.sector)} · ${esc(r.municipio)}${r.puntoControl ? ' · ' + esc(r.puntoControl.nombre) : ''}</div>
                 <div class="datos"><span>${esc(r.dificultad)}</span><span>${esc(r.tiempo)}</span><span>${esc(r.distancia)}</span></div>
-                <div class="pie-tarjeta pie-con-enlace"><span>${esc(r.guiasTexto)}</span><span class="enlace-flecha" aria-hidden="true">Ver ruta →</span></div>
+                <div class="pie-tarjeta pie-con-enlace"><span>${rutaReservable(r) ? textoGuiasRuta(r) : esc(r.guiasTexto || (r.estado === 'suspendida' ? 'Cerrada por Parques' : 'Sin cupos para esta fecha'))}</span><span class="enlace-flecha" aria-hidden="true">Ver ruta →</span></div>
               </div>
             </button>`;
           }).join('') || '<p class="muted">No hay rutas con esa dificultad.</p>'}
@@ -452,10 +471,12 @@
     const reservable = rutaReservable(r);
     const exceso = reservable && c.totalPersonas > r.cupos;
     const b = insigniaRuta(r);
-    const todos = CFG.guias.filter((x) => x.idiomas.includes(state.idioma));
+    const turnos = turnosDeRuta(r.id);
+    const idiomas = [...new Set(guiasDeRuta(r.id).flatMap((x) => x.idiomas))];
+    const idioma = idiomas.includes(state.idioma) ? state.idioma : 'Español';
+    const todos = guiasDeRuta(r.id).filter((x) => x.idiomas.includes(idioma));
     const guias = state.verTodos ? todos : todos.slice(0, GUIAS_VISIBLES);
     const ocultos = todos.length - guias.length;
-    const idiomas = [...new Set(CFG.guias.flatMap((x) => x.idiomas))];
     const reglas = [...CFG.reglasGenerales, ...(r.reglasExtra || [])];
 
     return `${encabezado('ruta')}
@@ -485,7 +506,7 @@
             <div class="seccion-cab" style="margin-bottom:0">
               <div><h2 id="tit-guias" class="h" style="font-size:28px">Elige tu guía</h2>
               <p class="muted" style="font-size:14px;margin:6px 0 0;max-width:560px;line-height:1.5">Ordenados por turno, no por calificación: primero ves a quienes les corresponde guiar, para repartir el trabajo entre la comunidad.${CFG.mostrarAvisoEjemplo ? ' Calificaciones y comentarios de ejemplo.' : ''}</p></div>
-              <div class="chips" role="group" aria-label="Idioma del guía">${idiomas.map((l) => `<button class="chip" data-action="idioma" data-valor="${esc(l)}" data-k="idioma-${esc(l)}" aria-pressed="${state.idioma === l}">${esc(l)}</button>`).join('')}</div>
+              <div class="chips" role="group" aria-label="Idioma del guía">${idiomas.map((l) => `<button class="chip" data-action="idioma" data-valor="${esc(l)}" data-k="idioma-${esc(l)}" aria-pressed="${idioma === l}">${esc(l)}</button>`).join('')}</div>
             </div>
             <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
               ${guias.map((x) => {
@@ -501,7 +522,7 @@
                     <div style="margin-top:10px">${botonSobreMi(x, 'lista')}</div>
                     ${panelSobreMi(x, 'lista')}
                   </div>
-                  <div class="guia-turno${x.externo ? ' externo' : ''}"><b>${esc(x.turno)}</b>${esc(x.nota)}</div>
+                  <div class="guia-turno${x.externo ? ' externo' : ''}"><b>${esc(turnos[x.id])}</b>${esc(x.nota)}</div>
                   <button class="btn ${on ? 'btn-primario' : 'btn-borde'}" data-action="guia" data-id="${esc(x.id)}" data-k="guia-${esc(x.id)}" aria-pressed="${on}">${on ? 'Elegido' : 'Elegir'}<span class="sr-only"> a ${esc(x.nombre)}</span></button>
                   <div class="guia-extra">
                     ${calificaciones(x)}
@@ -517,7 +538,7 @@
               }).join('')}
             </div>
             ${todos.length > GUIAS_VISIBLES ? `<div class="ver-mas">
-              <span class="small muted">Mostrando ${guias.length} de ${todos.length} guías${state.idioma !== 'Español' ? ` que hablan ${esc(state.idioma.toLowerCase())}` : ''}.</span>
+              <span class="small muted">Mostrando ${guias.length} de ${todos.length} guías${idioma !== 'Español' ? ` que hablan ${esc(idioma.toLowerCase())}` : ''}.</span>
               <button class="btn btn-borde" data-action="ver-todos" data-k="ver-todos" aria-expanded="${!!state.verTodos}">${state.verTodos ? 'Mostrar menos guías' : `Ver ${ocultos} guías más`}</button>
             </div>` : ''}
           </section>` : ''}
@@ -1020,5 +1041,6 @@
   const h = leerHash();
   if (h.step === 'reserva' && !rutaReservable(rutaActual())) h.step = 'home';
   state = { ...state, ...h };
+  state.sel = guiaParaRuta(state.ruta, state.sel);
   render();
 })();

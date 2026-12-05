@@ -74,3 +74,12 @@ test('la rotación pone primero a los locales con menos servicios', () => {
   const locales = g.slice(0, primerExterno);
   assert.deepStrictEqual(locales.map((x) => x.servicios), [...locales.map((x) => x.servicios)].sort((a, b) => a - b));
 });
+
+test('cada ruta tiene más de 15 guías y los externos no pasan del 20 %', () => {
+  for (const r of publico.rutas) {
+    const lista = publico.guias.filter((g) => g.rutas.includes(r.id));
+    assert.ok(lista.length > 15, `${r.id}: ${lista.length} guías`);
+    assert.ok(lista.filter((g) => g.externo).length / lista.length <= 0.2, `${r.id}: demasiados externos`);
+  }
+  assert.ok(publico.guias.every((g) => g.rutas.length > 0));
+});
