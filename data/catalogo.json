@@ -76,7 +76,43 @@
           "img": "/img/oso.jpg",
           "texto": "Oso andino (foto de referencia)"
         }
-      ]
+      ],
+      "recorrido": {
+        "fuente": "ejemplo",
+        "ubicacion": "Municipio de Guasca",
+        "horario": null,
+        "mapa": null,
+        "ficha": null,
+        "destacado": "Lagunas de alta montaña rodeadas de páramo y frailejones. Es la ruta más exigente del inventario.",
+        "permitidas": [
+          "Fotografía",
+          "Senderismo",
+          "Avistamiento de fauna y flora",
+          "Contemplación del paisaje"
+        ],
+        "paradas": [
+          {
+            "titulo": "Puesto de control Siecha",
+            "texto": "Inducción obligatoria antes de empezar, a 3.350 m s. n. m.",
+            "foto": null
+          },
+          {
+            "titulo": "Ascenso por el páramo",
+            "texto": "Subida constante entre frailejones y pajonales.",
+            "foto": "/img/frailejones.jpg"
+          },
+          {
+            "titulo": "Mirador",
+            "texto": "Primera vista de las lagunas desde lo alto.",
+            "foto": null
+          },
+          {
+            "titulo": "Lagunas de Siecha",
+            "texto": "Llegada a las lagunas y regreso por el mismo sendero.",
+            "foto": "/img/laguna.jpg"
+          }
+        ]
+      }
     },
     {
       "id": "plantas-del-camino",
@@ -114,7 +150,43 @@
           "img": "/img/frailejones.jpg",
           "texto": "Frailejones del páramo de Chingaza"
         }
-      ]
+      ],
+      "recorrido": {
+        "fuente": "ejemplo",
+        "ubicacion": "Fómeque – La Calera",
+        "horario": null,
+        "mapa": null,
+        "ficha": null,
+        "destacado": "Un recorrido para conocer la flora del páramo, con tu guía explicando las plantas del camino, hasta la Laguna de Chingaza.",
+        "permitidas": [
+          "Fotografía",
+          "Senderismo",
+          "Avistamiento de fauna y flora",
+          "Contemplación del paisaje"
+        ],
+        "paradas": [
+          {
+            "titulo": "Puesto de control La Paila",
+            "texto": "Inducción obligatoria antes de empezar.",
+            "foto": null
+          },
+          {
+            "titulo": "Plantas del camino",
+            "texto": "Frailejones, musgos y plantas del páramo que tu guía te enseña a reconocer.",
+            "foto": "/img/frailejones.jpg"
+          },
+          {
+            "titulo": "Mirador",
+            "texto": "Vista abierta del páramo.",
+            "foto": null
+          },
+          {
+            "titulo": "Laguna de Chingaza",
+            "texto": "Llegada a la laguna y regreso.",
+            "foto": "/img/laguna_chingaza.jpg"
+          }
+        ]
+      }
     },
     {
       "id": "suasie",
@@ -123,14 +195,18 @@
       "imgPos": "center 20%",
       "imgAlt": "Letrero del sendero Suasie",
       "sector": "Monterredondo",
-      "municipio": "Fómeque – La Calera",
-      "puntoControl": null,
+      "municipio": "Fómeque",
+      "puntoControl": {
+        "nombre": "Puesto de control Monterredondo",
+        "municipio": "Fómeque",
+        "altura": null
+      },
       "dificultad": "Media",
-      "tiempo": "2 h",
-      "distancia": "4,5 km",
+      "tiempo": "1 h 30 min",
+      "distancia": "1,3 km",
       "estado": "abierta",
       "cupos": 20,
-      "capacidad": 30,
+      "capacidad": 40,
       "actividades": [
         "Caminata interpretativa",
         "Rastros del oso con baquiano"
@@ -143,14 +219,64 @@
           "texto": "Entrada al sendero Suasie"
         },
         {
-          "img": "/img/frailejones.jpg",
-          "texto": "Frailejones del páramo de Chingaza"
+          "img": "/img/rutas/suasie-4.jpg",
+          "texto": "Mirador del embalse de Chuza (parada 4)"
         },
         {
-          "img": "/img/laguna_chingaza.jpg",
-          "texto": "Laguna de Chingaza"
+          "img": "/img/rutas/suasie-3.jpg",
+          "texto": "Bosque andino (parada 3)"
+        },
+        {
+          "img": "/img/rutas/suasie-2.jpg",
+          "texto": "Quebrada (parada 2)"
+        },
+        {
+          "img": "/img/rutas/suasie-mapa.jpg",
+          "texto": "Mapa del sendero",
+          "tipo": "mapa"
+        },
+        {
+          "img": "/img/rutas/suasie-ficha.jpg",
+          "texto": "Ficha oficial del sendero (Parques Nacionales)",
+          "tipo": "ficha"
         }
-      ]
+      ],
+      "recorrido": {
+        "fuente": "oficial",
+        "ubicacion": "Municipio de Fómeque",
+        "horario": "8:00 a. m. a 4:00 p. m.",
+        "mapa": "/img/rutas/suasie-mapa.jpg",
+        "ficha": "/img/rutas/suasie-ficha.jpg",
+        "destacado": "Bosques andinos y páramos majestuosos, llenos de sonidos y formas, donde habita el oso andino. El recorrido termina con una vista espectacular al embalse de Chuza.",
+        "permitidas": [
+          "Fotografía",
+          "Senderismo",
+          "Avistamiento de fauna y flora",
+          "Contemplación del paisaje"
+        ],
+        "paradas": [
+          {
+            "titulo": "Aves del bosque",
+            "texto": "Loros y otras aves del bosque andino.",
+            "foto": "/img/rutas/suasie-1.jpg"
+          },
+          {
+            "titulo": "Quebrada",
+            "texto": "Quebrada de agua cristalina entre rocas.",
+            "foto": "/img/rutas/suasie-2.jpg"
+          },
+          {
+            "titulo": "Bosque andino",
+            "texto": "Bosque con musgos y plantas colgantes, hábitat del oso andino.",
+            "foto": "/img/rutas/suasie-3.jpg"
+          },
+          {
+            "titulo": "Mirador del embalse de Chuza",
+            "texto": "Vista al embalse de Chuza al final del recorrido.",
+            "foto": "/img/rutas/suasie-4.jpg"
+          }
+        ]
+      }
     },
     {
       "id": "laguna-seca",
@@ -182,28 +308,58 @@
           "img": "/img/frailejones.jpg",
           "texto": "Frailejones del páramo de Chingaza"
         }
-      ]
+      ],
+      "recorrido": {
+        "fuente": "ejemplo",
+        "ubicacion": "Municipio de La Calera",
+        "horario": null,
+        "mapa": null,
+        "ficha": null,
+        "destacado": "Sendero corto y de baja dificultad, ideal para familias y para quienes visitan el páramo por primera vez.",
+        "permitidas": [
+          "Fotografía",
+          "Senderismo",
+          "Avistamiento de fauna y flora",
+          "Contemplación del paisaje"
+        ],
+        "paradas": [
+          {
+            "titulo": "Inicio en el sector Palacio",
+            "texto": "Inducción y comienzo del sendero.",
+            "foto": null
+          },
+          {
+            "titulo": "Frailejonal",
+            "texto": "Tramo plano entre frailejones.",
+            "foto": "/img/frailejones.jpg"
+          },
+          {
+            "titulo": "Laguna Seca",
+            "texto": "Llegada a la laguna y regreso.",
+            "foto": "/img/laguna_seca.jpg"
+          }
+        ]
+      }
     },
     {
       "id": "buitrago",
       "nombre": "Sendero Lagunas de Buitrago",
-      "img": "/img/frailejones.jpg",
-      "imgPos": "center",
-      "imgAlt": "Frailejones en el páramo",
+      "img": "/img/rutas/buitrago-4.jpg",
+      "imgPos": "center 60%",
+      "imgAlt": "Frailejones junto a las lagunas de Buitrago",
       "sector": "Piedras Gordas",
-      "municipio": "La Calera",
+      "municipio": "Guasca",
       "puntoControl": {
         "nombre": "Puesto de control Piedras Gordas",
         "municipio": "Guasca",
-        "altura": "3.420 m s. n. m.",
-        "porConfirmar": true
+        "altura": "3.420 m s. n. m."
       },
-      "dificultad": "Media",
-      "tiempo": "3 h",
-      "distancia": "5,8 km",
+      "dificultad": "Baja",
+      "tiempo": "2 h 30 min",
+      "distancia": "5,2 km",
       "estado": "abierta",
       "cupos": 15,
-      "capacidad": 30,
+      "capacidad": 40,
       "actividades": [
         "Caminata interpretativa",
         "Amanecer de aves",
@@ -213,14 +369,68 @@
       "notaVehiculos": "",
       "galeria": [
         {
-          "img": "/img/frailejones.jpg",
-          "texto": "Frailejones en el sector Piedras Gordas"
+          "img": "/img/rutas/buitrago-4.jpg",
+          "texto": "Lagunas de Buitrago (parada 4)"
         },
         {
-          "img": "/img/laguna.jpg",
-          "texto": "Lagunas del páramo de Chingaza"
+          "img": "/img/rutas/buitrago-2.jpg",
+          "texto": "Frailejonal y cerro rocoso (parada 2)"
+        },
+        {
+          "img": "/img/rutas/buitrago-3.jpg",
+          "texto": "Cerro y primera laguna (parada 3)"
+        },
+        {
+          "img": "/img/rutas/buitrago-1.jpg",
+          "texto": "Inicio del sendero (parada 1)"
+        },
+        {
+          "img": "/img/rutas/buitrago-mapa.jpg",
+          "texto": "Mapa del sendero",
+          "tipo": "mapa"
+        },
+        {
+          "img": "/img/rutas/buitrago-ficha.jpg",
+          "texto": "Ficha oficial del sendero (Parques Nacionales)",
+          "tipo": "ficha"
         }
-      ]
+      ],
+      "recorrido": {
+        "fuente": "oficial",
+        "ubicacion": "Municipio de Guasca",
+        "horario": "8:00 a. m. a 12:30 p. m.",
+        "mapa": "/img/rutas/buitrago-mapa.jpg",
+        "ficha": "/img/rutas/buitrago-ficha.jpg",
+        "destacado": "Se destaca por sus frailejones únicos y la belleza de las lagunas de Buitrago: dos lagunas que toman rumbos diferentes, una va hacia el Orinoco y la otra hacia el Magdalena.",
+        "permitidas": [
+          "Fotografía",
+          "Senderismo",
+          "Avistamiento de fauna y flora",
+          "Contemplación del paisaje"
+        ],
+        "paradas": [
+          {
+            "titulo": "Inicio del sendero",
+            "texto": "Desde el puesto de control Piedras Gordas se abre la vista sobre el páramo.",
+            "foto": "/img/rutas/buitrago-1.jpg"
+          },
+          {
+            "titulo": "Frailejonal y cerro rocoso",
+            "texto": "Frailejones únicos de esta zona frente a un afloramiento de roca.",
+            "foto": "/img/rutas/buitrago-2.jpg"
+          },
+          {
+            "titulo": "Cerro y primera laguna",
+            "texto": "Un cerro de páramo con una de las lagunas de Buitrago al pie.",
+            "foto": "/img/rutas/buitrago-3.jpg"
+          },
+          {
+            "titulo": "Lagunas de Buitrago",
+            "texto": "Frailejones junto a las lagunas que reparten su agua entre el Orinoco y el Magdalena.",
+            "foto": "/img/rutas/buitrago-4.jpg"
+          }
+        ]
+      }
     },
     {
       "id": "chuza",
@@ -246,7 +456,8 @@
           "img": "/img/chuza.jpg",
           "texto": "Embalse de Chuza"
         }
-      ]
+      ],
+      "recorrido": null
     }
   ],
   "guias": [

@@ -163,6 +163,61 @@
     </div>`;
   }
 
+  // Esquema ilustrativo para rutas sin mapa oficial: punto de control, sendero y paradas numeradas.
+  function esquemaRecorrido(paradas) {
+    const n = paradas.length;
+    const ys = [100, 62, 84, 46, 70, 38];
+    const pts = [{ x: 70, y: 112 }, ...paradas.map((_, i) => ({ x: Math.round(150 + (i * 400) / Math.max(1, n - 1)), y: ys[i % ys.length] }))];
+    const d = pts.map((p, i) => (i === 0 ? `M${p.x} ${p.y}` : `L${p.x} ${p.y}`)).join(' ');
+    return `<svg class="esquema" viewBox="0 0 600 150" role="img" aria-label="Esquema del recorrido: punto de control y ${n} paradas">
+      <rect x="1" y="1" width="598" height="148" rx="14" fill="#E3EDDF" stroke="#C9D8C3"/>
+      <path d="M0 128 C 30 124, 50 118, ${pts[0].x} ${pts[0].y}" fill="none" stroke="#C8352E" stroke-width="4" stroke-dasharray="10 7"/>
+      <path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#2F6B57" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+      <g transform="translate(${pts[0].x - 13} ${pts[0].y - 34})"><path d="M13 0 C 5 0 0 6 0 13 C 0 22 13 32 13 32 C 13 32 26 22 26 13 C 26 6 21 0 13 0 Z" fill="#E8A33D"/><path d="M7 15 L13 9 L19 15 L19 21 L7 21 Z" fill="#FFFFFF"/></g>
+      ${pts.slice(1).map((p, i) => `<g><circle cx="${p.x}" cy="${p.y - 18}" r="13" fill="#E8C23D" stroke="#FFFFFF" stroke-width="2"/><text x="${p.x}" y="${p.y - 13}" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#1C2421">${i + 1}</text><circle cx="${p.x}" cy="${p.y}" r="4" fill="#16423A"/></g>`).join('')}
+    </svg>`;
+  }
+
+  function seccionRecorrido(r) {
+    const rc = r.recorrido;
+    if (!rc) return `<section class="tarjeta bloque"><h2>El recorrido</h2><p class="muted" style="margin:10px 0 0">La información de este sendero está por confirmar con Parques.</p></section>`;
+    const galeria = r.galeria || [];
+    const iMapa = galeria.findIndex((g) => g.tipo === 'mapa');
+    const iFicha = galeria.findIndex((g) => g.tipo === 'ficha');
+    const oficial = rc.fuente === 'oficial';
+    const pc = r.puntoControl;
+    const dato = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
+    return `<section class="tarjeta bloque recorrido" aria-labelledby="tit-recorrido">
+      <h2 id="tit-recorrido">El recorrido</h2>
+      ${rc.mapa && iMapa >= 0
+        ? `<button class="mapa-btn" data-action="foto" data-i="${iMapa}" data-k="mapa" aria-label="Ampliar el mapa del sendero"><img src="${esc(rc.mapa)}" alt="Mapa 3D del sendero con el punto de control y las paradas numeradas"></button>
+           <p class="small muted" style="margin:6px 0 0">Línea blanca: sendero · línea roja: vía vehicular · casa: puesto de control. Toca el mapa para ampliarlo.</p>`
+        : `${esquemaRecorrido(rc.paradas)}<p class="small muted" style="margin:6px 0 0">Esquema ilustrativo: no está a escala. La casa es el punto de control y los números, las paradas.</p>`}
+      <ol class="paradas">
+        ${rc.paradas.map((p, i) => `<li>
+          <span class="parada-num" aria-hidden="true">${i + 1}</span>
+          ${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : ''}
+          <div><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p></div>
+        </li>`).join('')}
+      </ol>
+      <dl class="ficha-ruta">
+        ${dato('Ubicación', esc(rc.ubicacion))}
+        ${dato('Dificultad', esc(r.dificultad))}
+        ${dato('Distancia', esc(r.distancia))}
+        ${dato('Duración', esc(r.tiempo))}
+        ${dato('Capacidad', r.capacidad ? `${r.capacidad} personas por día` : 'Por confirmar')}
+        ${dato('Horario del sendero', rc.horario ? esc(rc.horario) : `Ingreso ${esc(CFG.horarios.pasadia)}`)}
+        ${dato('Punto de control', pc ? esc(pc.nombre) + (pc.altura ? ` · ${esc(pc.altura)}` : '') : 'Por confirmar')}
+      </dl>
+      <p class="recorrido-texto"><b>Lo que lo hace especial:</b> ${esc(rc.destacado)}</p>
+      <div class="recorrido-texto"><b>Actividades permitidas:</b> <span class="chips" style="display:inline-flex;margin-left:4px">${rc.permitidas.map((a) => `<span class="chip-estatico">${esc(a)}</span>`).join('')}</span></div>
+      <p class="small muted" style="margin:14px 0 0">${oficial
+        ? `Fuente: ficha oficial del sendero, Parques Nacionales Naturales.${iFicha >= 0 ? ` <button class="btn-texto" data-action="foto" data-i="${iFicha}" data-k="ver-ficha">Ver la ficha completa</button>` : ''}`
+        : 'Paradas y datos de ejemplo, por confirmar con la ficha oficial de Parques.'}</p>
+    </section>`;
+  }
+
   function detallePoliza(ctx) {
     const p = CFG.poliza;
     if (!p) return '';
@@ -486,7 +541,7 @@
         <div class="col-izq">
           <div class="portada-ruta">
             <img src="${esc(r.img)}" alt="${esc(r.imgAlt || '')}" style="object-position:${esc(r.imgPos || 'center')}">
-            <div><h1>${esc(r.nombre)}</h1><p>Sector ${esc(r.sector)} · ${esc(r.municipio)}${r.puntoControl ? ` · ${esc(r.puntoControl.nombre)}, ${esc(r.puntoControl.altura)}` : ''}</p></div>
+            <div><h1>${esc(r.nombre)}</h1><p>Sector ${esc(r.sector)} · ${esc(r.municipio)}${r.puntoControl ? ` · ${esc(r.puntoControl.nombre)}${r.puntoControl.altura ? `, ${esc(r.puntoControl.altura)}` : ''}` : ''}</p></div>
           </div>
           ${galeriaRuta(r)}
           ${!reservable ? `<div class="alerta aviso"><b>${r.estado === 'suspendida' ? 'Ruta suspendida por Parques.' : 'Sin cupos para esta fecha.'}</b> ${r.estado === 'suspendida' ? 'No se reciben reservas por ahora.' : 'Prueba con otra fecha u otra ruta.'}</div>` : ''}
@@ -496,6 +551,7 @@
             <div class="tarjeta dato"><div class="dato-k">DISTANCIA</div><div class="h dato-v">${esc(r.distancia)}</div></div>
             <div class="tarjeta dato"><div class="dato-k">CUPOS ${esc(f.mini)}</div><div class="h dato-v">${reservable ? `${r.cupos} de ${r.capacidad}` : b.txt}</div></div>
           </div>
+          ${seccionRecorrido(r)}
           ${r.actividades && r.actividades.length ? `<section><h2 class="h" style="font-size:24px">Actividades en esta ruta</h2><div class="chips" style="margin-top:12px">${r.actividades.map((a) => `<span class="chip-estatico">${esc(a)}</span>`).join('')}</div></section>` : ''}
           ${bloqueOso()}
           <section class="tarjeta bloque">
@@ -744,7 +800,7 @@
         </section>
         <section class="tarjeta bloque">
           <h2 style="font-size:19px">Inducción e ingreso</h2>
-          <p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--texto3)">${r.puntoControl ? `${esc(r.puntoControl.nombre)}, ${esc(r.puntoControl.municipio)} · ${esc(r.puntoControl.altura)}` : 'Punto de inducción por confirmar con Parques'}<br>Ingreso: ${esc(CFG.horarios.pasadia)}<br>Salida del área protegida: ${esc(CFG.horarios.salida)}<br>La inducción es obligatoria antes de entrar.</p>
+          <p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--texto3)">${r.puntoControl ? `${esc(r.puntoControl.nombre)}, ${esc(r.puntoControl.municipio)}${r.puntoControl.altura ? ` · ${esc(r.puntoControl.altura)}` : ''}` : 'Punto de inducción por confirmar con Parques'}<br>Ingreso: ${esc(CFG.horarios.pasadia)}${r.recorrido && r.recorrido.horario ? `<br>Horario del sendero: ${esc(r.recorrido.horario)}` : ''}<br>Salida del área protegida: ${esc(CFG.horarios.salida)}<br>La inducción es obligatoria antes de entrar.</p>
         </section>
       </div>
       <div class="acciones">

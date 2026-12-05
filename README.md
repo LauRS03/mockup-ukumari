@@ -279,6 +279,11 @@ Los datos con estructura (listas) están en [`data/catalogo.json`](data/catalogo
 
 **Experiencias** (`experiencias`): cada tarjeta abre su propia página (`#/experiencia/<id>`) con `descripcion`, `incluye` y `tenEnCuenta`. `nueva: true` muestra "Nueva · en evaluación" y no se puede reservar (regla 1 del handoff). `ruta` es el `id` de la ruta donde se reserva; con `null` la página muestra el contacto para reservar por teléfono o correo.
 
+**Recorrido de cada ruta** (`recorrido` en cada ruta): la sección "El recorrido" muestra el mapa, las paradas numeradas (`paradas`: título, texto y foto), la ficha (ubicación, dificultad, distancia, duración, capacidad, `horario`, punto de control), lo que hace especial al sendero (`destacado`) y las actividades permitidas (`permitidas`).
+- `fuente: "oficial"`: datos, mapa y fotos de la ficha oficial de Parques. Hoy así están **Lagunas de Buitrago** y **Suasie**. Sus datos se actualizaron con la ficha: Buitrago es de dificultad baja, 5,2 km, 2 h 30, municipio de Guasca, 40 personas/día y horario de 8:00 a. m. a 12:30 p. m.; Suasie mide 1,3 km, dura 1 h 30, está en Fómeque, tiene 40 personas/día, horario de 8:00 a. m. a 4:00 p. m. y entra por el puesto de control Monterredondo.
+- `fuente: "ejemplo"`: sin mapa oficial; la página dibuja un esquema ilustrativo con las paradas. Hoy así están Siecha, Plantas del Camino y Laguna Seca, con paradas de ejemplo por confirmar. Chuza no tiene recorrido (suspendida).
+- Las fichas oficiales están en `public/img/rutas/` (`*-ficha.jpg`, `*-mapa.jpg` y las fotos de las paradas). Son material de Parques Nacionales Naturales: confirmar con Parques que se pueden usar antes de publicar. Las fichas mencionan también el **Sendero Cuchillas de Siecha**, que aún no está en el catálogo.
+
 **Galería de cada ruta** (`galeria` en cada ruta): fotos con su texto; se abren en grande con anterior / siguiente y se cierran con Esc. Hoy varias son fotos de referencia del páramo: reemplázalas por fotos reales de cada sendero.
 
 **Póliza** (`poliza`): vigencia, qué cubre, qué no cubre y qué hacer en un accidente. Se muestra con el botón "¿Qué cubre la póliza?" en la reserva y en la confirmación. Las coberturas son **de ejemplo**: los documentos de Parques no las detallan, hay que confirmarlas con la aseguradora.

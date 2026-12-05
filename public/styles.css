@@ -334,6 +334,22 @@ button.tarjeta-ruta:hover .enlace-flecha, button.tarjeta-exp:hover .enlace-flech
 .visor figcaption { color: var(--crema); text-align: center; margin-top: 8px; font-size: 15px; }
 .visor-botones { position: relative; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
+/* Recorrido del sendero */
+.recorrido h2 { margin-bottom: 12px; }
+.mapa-btn { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: #E3EDDF; }
+.mapa-btn img { width: 100%; height: auto; }
+.esquema { width: 100%; height: auto; display: block; }
+.paradas { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.paradas li { position: relative; display: flex; gap: 12px; align-items: flex-start; background: #FBF8F1; border: 1px solid var(--linea); border-radius: 12px; padding: 10px; }
+.paradas img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; flex: 0 0 96px; }
+.paradas b { font-size: 15px; }
+.paradas p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--texto3); }
+.parada-num { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: #E8C23D; color: var(--tinta); font: 700 14px 'Space Grotesk', Inter, sans-serif; display: inline-flex; align-items: center; justify-content: center; }
+.ficha-ruta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 18px; margin: 18px 0 0; padding: 14px 16px; background: #F1ECDF; border-radius: 12px; }
+.ficha-ruta dt { font-size: 12px; font-weight: 700; color: var(--texto2); text-transform: uppercase; letter-spacing: .02em; }
+.ficha-ruta dd { margin: 2px 0 0; font-size: 14px; color: var(--tinta); }
+.recorrido-texto { margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--texto3); }
+
 /* Póliza */
 .poliza-detalle { margin-top: 12px; border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.55; color: var(--texto3); background: #FFFFFF; }
 .poliza-detalle p { margin: 0 0 10px; }
@@ -352,6 +368,7 @@ button.tarjeta-ruta:hover .enlace-flecha, button.tarjeta-exp:hover .enlace-flech
 @media (max-width: 720px) {
   .galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -18px; }
   .poliza-cols { grid-template-columns: minmax(0, 1fr); }
+  .paradas { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media print {
