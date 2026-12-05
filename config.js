@@ -106,9 +106,16 @@ const config = {
       guianzaPorGuia: bool('GUIANZA_POR_GUIA', false),
       polizaPorPersona: num('POLIZA_POR_PERSONA', 8000),
       recargoPct,
-      maxPorGuia: Math.max(1, num('MAX_PERSONAS_POR_GUIA', 10))
+      maxPorGuia: Math.max(1, num('MAX_PERSONAS_POR_GUIA', 10)),
+      compartida: {
+        tarifaPersona: num('SALIDA_COMPARTIDA_TARIFA_PERSONA', 20000),
+        minPersonas: Math.max(2, num('SALIDA_COMPARTIDA_MIN_PERSONAS', 6)),
+        maxGrupo: Math.max(1, num('SALIDA_COMPARTIDA_MAX_GRUPO', 4)),
+        plazoHoras: num('SALIDA_COMPARTIDA_PLAZO_HORAS', 72)
+      }
     },
     maxPorCategoria: num('MAX_PERSONAS_POR_CATEGORIA', 40),
+    guiaAvisoHoras: num('GUIA_AVISO_HORAS', 24),
     horarios: {
       pasadia: str('HORARIO_INGRESO_PASADIA', '7:00 a. m. a 11:00 a. m.'),
       camping: str('HORARIO_INGRESO_CAMPING', 'hasta 11:30 a. m.'),

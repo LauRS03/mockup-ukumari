@@ -12,7 +12,8 @@ const ENCABEZADOS_RESERVAS = [
   'Vehículo', 'Guía elegido', 'Tipo de guía',
   'Ingreso', 'Póliza', 'Guianza', 'Recargo conservación', 'Total',
   'Vehículo (tarifa)', 'Guías asignados', 'Organización que recibe la guianza', 'Modo',
-  'Responsable', 'Documento', 'Correo', 'Teléfono', 'Autorización de datos (Ley 1581)'
+  'Responsable', 'Documento', 'Correo', 'Teléfono', 'Autorización de datos (Ley 1581)',
+  'Tipo de salida'
 ];
 const conexion = crearConexion(config.google);
 const almacen = crearAlmacen(conexion, {
@@ -105,6 +106,11 @@ function validar(body) {
   const vehiculo = Number.isInteger(b.vehiculo) && b.vehiculo >= 0 && b.vehiculo < pub.tarifas.vehiculos.length ? b.vehiculo : null;
   if (vehiculo === null) errores.push('El vehículo no es válido.');
 
+  const tipo = b.tipo === undefined ? 'privada' : b.tipo;
+  const comp = pub.tarifas.compartida;
+  if (!['privada', 'compartida'].includes(tipo)) errores.push('El tipo de salida no es válido.');
+  else if (tipo === 'compartida' && totalPersonas > comp.maxGrupo) errores.push(`La salida compartida es para grupos de hasta ${comp.maxGrupo} personas.`);
+
   if (b.aceptaCondiciones !== true) errores.push('Debes aceptar las condiciones de ingreso.');
 
   let responsable = { nombre: '', documento: '', correo: '', telefono: '' };
@@ -123,7 +129,7 @@ function validar(body) {
     if (b.autorizaDatos !== true) errores.push('Debes autorizar el tratamiento de datos personales.');
   }
 
-  return { errores, fecha, ruta, guia, personas, vehiculo, responsable };
+  return { errores, fecha, ruta, guia, personas, vehiculo, responsable, tipo };
 }
 
 function ahoraLocal() {
@@ -142,7 +148,7 @@ app.post('/api/reservas', limitarEnvios, async (req, res) => {
     return res.status(503).json({ error: 'El servicio de reservas no está configurado. Escríbenos a ' + pub.contacto.correo + '.' });
   }
 
-  const c = calcular(pub.tarifas, v.personas, v.vehiculo, v.guia.externo);
+  const c = calcular(pub.tarifas, v.personas, v.vehiculo, v.guia.externo, v.tipo);
   const veh = pub.tarifas.vehiculos[v.vehiculo];
 
   try {
@@ -153,7 +159,8 @@ app.post('/api/reservas', limitarEnvios, async (req, res) => {
       c.ingreso, c.poliza, c.guianza, c.recargo, c.total,
       c.vehiculo, c.guias, v.guia.organizacion, pub.modoReserva === 'solicitud' ? 'Solicitud' : 'Pago simulado',
       v.responsable.nombre, v.responsable.documento, v.responsable.correo, v.responsable.telefono,
-      pub.pedirDatosResponsable ? 'Sí' : 'No aplica'
+      pub.pedirDatosResponsable ? 'Sí' : 'No aplica',
+      c.salida === 'compartida' ? 'Compartida' : 'Privada'
     ]);
     res.status(201).json({ numero, ruta: v.ruta.id, fecha: v.fecha.iso, guia: v.guia.id, personas: v.personas, vehiculo: v.vehiculo, calculo: c });
   } catch (err) {

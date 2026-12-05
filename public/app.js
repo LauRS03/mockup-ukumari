@@ -30,6 +30,7 @@
     sel: CFG.guias[0] && CFG.guias[0].id,
     ruta: CFG.rutas[0] && CFG.rutas[0].id,
     filtro: 'Todas',
+    tipo: 'privada',
     idioma: 'Español',
     abiertos: [],
     infos: [],
@@ -96,7 +97,64 @@
   const rutaActual = () => CFG.rutas.find((r) => r.id === state.ruta);
   const guiaActual = () => CFG.guias.find((g) => g.id === state.sel);
   const rutaReservable = (r) => !!r && r.estado === 'abierta' && r.cupos > 0;
-  const calculo = () => Calc.calcular(T, state.a, state.veh, guiaActual().externo);
+  const calculo = () => Calc.calcular(T, state.a, state.veh, guiaActual().externo, state.tipo);
+  const C = T.compartida;
+
+  // ---------- Expectativas y políticas ----------
+  const TEXTO_OSO = 'Probablemente no, y es mejor saberlo antes de ir. El oso andino es tímido, recorre grandes distancias y evita a las personas, así que verlo es poco frecuente, incluso para quienes viven en el páramo. Lo que sí es muy probable es encontrar sus rastros: huellas, rascaderos en los troncos y restos de las plantas que come. Tu guía te enseña a leerlos. Si tienes la suerte de verlo, mantén 20 metros, no corras y no tomes selfies.';
+  const bloqueOso = (titulo = '¿Veré al oso andino?') => `<section class="tarjeta bloque expectativa">
+    <h2>${titulo}</h2>
+    <p>${TEXTO_OSO}</p>
+  </section>`;
+
+  // Personas ya inscritas en la salida compartida: valor de ejemplo estable por ruta y fecha.
+  const inscritosEjemplo = (rutaId, dIdx) => ((dIdx * 3 + rutaId.length) % Math.max(1, C.minPersonas - 2)) + 1;
+  function bloqueCompartida(rutaId, dIdx, personas, privada) {
+    const ya = inscritosEjemplo(rutaId, dIdx);
+    const con = ya + personas;
+    const faltan = Math.max(0, C.minPersonas - con);
+    const dif = Math.max(0, privada - personas * C.tarifaPersona);
+    return `<div class="compartida">
+      <div><b>Grupo en formación${CFG.mostrarAvisoEjemplo ? ' (ejemplo)' : ''}:</b> ${ya} ${ya === 1 ? 'persona confirmada' : 'personas confirmadas'} + tu grupo (${personas}) = <b>${con} de ${C.minPersonas}</b> para salir.</div>
+      <div class="barra-cupo" aria-hidden="true"><i style="width:${Math.min(100, Math.round((con / C.minPersonas) * 100))}%"></i></div>
+      ${faltan === 0
+        ? '<p><b>Con tu grupo se completa el mínimo:</b> la salida queda confirmada.</p>'
+        : `<p>Faltan <b>${faltan} ${faltan === 1 ? 'persona' : 'personas'}</b> para completar el mínimo.</p>
+           <p class="small">Si ${C.plazoHoras} horas antes de la salida no se completa el mínimo, te avisamos y eliges: <b>pasar a salida privada</b> pagando la diferencia de la guianza (${fmt(dif)}), <b>cambiar de fecha</b> sin costo o pedir el <b>reembolso completo</b> de tu reserva.</p>`}
+    </div>`;
+  }
+
+  function seccionSalida(r, c) {
+    const n = c.totalPersonas;
+    const privada = Calc.calcular(T, state.a, state.veh, guiaActual().externo, 'privada').guianza;
+    const puede = n <= C.maxGrupo;
+    const opcion = (valor, titulo, detalle, deshabilitada) => `<label class="opcion-enc opcion-salida${deshabilitada ? ' deshabilitada' : ''}">
+      <input type="radio" name="tipo-salida" value="${valor}" data-tipo data-k="tipo-${valor}"${c.salida === valor ? ' checked' : ''}${deshabilitada ? ' disabled' : ''}>
+      <span><b>${titulo}</b><br><span class="small">${detalle}</span></span>
+    </label>`;
+    return `<section class="tarjeta form-seccion">
+      <h2>¿Cómo quieren ir?</h2>
+      <p class="muted" style="font-size:14px;margin:6px 0 0;line-height:1.5">Si son pocos, pueden compartir la salida con otros visitantes y pagar menos guianza. Siempre hay máximo ${T.maxPorGuia} personas por guía.</p>
+      <fieldset class="grupo"><legend class="sr-only">Tipo de salida</legend>
+        ${opcion('privada', 'Salida privada · solo tu grupo', `Guianza completa: ${fmt(privada)}${n > 1 ? ` (${fmt(Math.round(privada / n))} por persona)` : ''}. Sale con cualquier número de personas.`, false)}
+        ${opcion('compartida', 'Salida compartida · con otros visitantes', `${fmt(C.tarifaPersona)} de guianza por persona. Para grupos de hasta ${C.maxGrupo} personas; sale cuando el grupo reúne mínimo ${C.minPersonas}.`, !puede)}
+      </fieldset>
+      ${!puede ? `<p class="small muted" style="margin:8px 0 0">Con ${n} personas la salida es privada: la compartida es para grupos de hasta ${C.maxGrupo}.</p>` : ''}
+      ${c.salida === 'compartida' ? bloqueCompartida(r.id, state.d, n, privada) : ''}
+    </section>`;
+  }
+
+  const politicaGuia = (titulo = '¿Y si tu guía no puede ir?') => `<div class="politica">
+    <b>${titulo}</b>
+    <p>Si por fuerza mayor (enfermedad, emergencia familiar o clima) tu guía no puede asistir, la organización asigna al <b>siguiente guía en turno</b> disponible para tu ruta, fecha e idioma y te avisamos con su perfil, cuando sea posible con al menos ${CFG.guiaAvisoHoras} horas de anticipación. Tú decides:</p>
+    <ul>
+      <li>Aceptar al guía suplente, sin costo adicional.</li>
+      <li>Elegir otro guía disponible.</li>
+      <li>Cambiar la fecha sin costo.</li>
+      <li>Pedir el reembolso completo de la guianza.</li>
+    </ul>
+    <p class="small">El guía que canceló por fuerza mayor conserva su lugar en la rotación de turnos.</p>
+  </div>`;
   const punto = (r) => (r.puntoControl ? r.puntoControl.nombre : 'punto de inducción por confirmar con Parques');
 
   function insigniaRuta(r) {
@@ -149,8 +207,9 @@
   function setAge(i, delta) {
     const m = state.a.slice();
     m[i] = Math.max(0, Math.min(CFG.maxPorCategoria, m[i] + delta));
-    if (m.reduce((s, n) => s + n, 0) < 1) return;
-    setState({ a: m });
+    const total = m.reduce((s, n) => s + n, 0);
+    if (total < 1) return;
+    setState({ a: m, tipo: state.tipo === 'compartida' && total > C.maxGrupo ? 'privada' : state.tipo });
   }
 
   // ---------- Piezas comunes ----------
@@ -207,10 +266,12 @@
       ? `<ul class="pago-reparto" aria-label="Cómo se reparte la guianza">${CFG.repartoGuianza.map((r) => `<li><span>${esc(r.concepto)} · ${r.pct} %</span><span>${fmt(Math.round((c.guianza * r.pct) / 100))}</span></li>`).join('')}</ul>
         <div class="pago-para">Reparto interno de la organización${ej}.</div>`
       : '';
-    h += pago(`Guianza${guiasTxt}${ej}`, g.externo ? 'agencia aliada' : `${esc(g.organizacion)}, sin intermediarios`, c.guianza,
-      g.externo
+    const tituloGuianza = c.salida === 'compartida' ? `Guianza · salida compartida · ${n} × ${fmt(C.tarifaPersona)}${ej}` : `Guianza · salida privada${guiasTxt}${ej}`;
+    const compartidaTxt = c.salida === 'compartida' ? 'Es tu parte de la guianza de una salida con otros visitantes. ' : '';
+    h += pago(tituloGuianza, g.externo ? 'agencia aliada' : `${esc(g.organizacion)}, sin intermediarios`, c.guianza,
+      compartidaTxt + (g.externo
         ? `Paga el acompañamiento de ${esc(g.nombre)}, ${fem(g, 'guía externo autorizado', 'guía externa autorizada')} por Parques, durante todo el recorrido.`
-        : `Paga el acompañamiento de ${esc(g.nombre)} durante todo el recorrido. La organización comunitaria lo reparte así:`,
+        : `Paga el acompañamiento de ${esc(g.nombre)} durante todo el recorrido. La organización comunitaria lo reparte así:`),
       reparto);
     if (c.recargo > 0) h += `<div class="fila fila-recargo"><span>Fondo de conservación del oso · ${T.recargoPct} %</span><span>${fmt(c.recargo)}</span></div>`;
     h += fila('Total', fmt(c.total), 'fila-total');
@@ -310,7 +371,8 @@
           <img src="/img/oso.jpg" alt="Oso andino caminando entre el páramo" loading="lazy">
           <div>
             <h2>${esc(CFG.areaProtegida.replace(/^PNN\s*/, ''))} es hogar del oso andino</h2>
-            <p>Tu visita ayuda a protegerlo. Los guías registran avistamientos, huellas y amenazas, y alimentan el monitoreo que lidera Parques. Si lo ves, mantén 20 metros, no corras y no tomes selfies.</p>
+            <p>Tu visita ayuda a protegerlo. Los guías registran avistamientos, huellas y amenazas, y alimentan el monitoreo que lidera Parques.</p>
+            <p><b>Sé realista:</b> el oso es tímido y verlo es poco frecuente. Lo que sí podrás encontrar con tu guía son sus rastros: huellas, rascaderos y restos de las plantas que come. Si lo ves, mantén 20 metros, no corras y no tomes selfies.</p>
           </div>
         </div>
       </section>
@@ -360,6 +422,7 @@
             <div class="tarjeta dato"><div class="dato-k">CUPOS ${esc(f.mini)}</div><div class="h dato-v">${reservable ? `${r.cupos} de ${r.capacidad}` : b.txt}</div></div>
           </div>
           ${r.actividades && r.actividades.length ? `<section><h2 class="h" style="font-size:24px">Actividades en esta ruta</h2><div class="chips" style="margin-top:12px">${r.actividades.map((a) => `<span class="chip-estatico">${esc(a)}</span>`).join('')}</div></section>` : ''}
+          ${bloqueOso()}
           <section class="tarjeta bloque">
             <h2>Reglas de la ruta</h2>
             <ul>${reglas.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -414,6 +477,7 @@
             <div class="separador">${filasCosto(c, g)}</div>
             <div class="small muted">${g.externo ? (c.recargo > 0 ? 'El recargo se registra aparte y va completo al fondo de conservación del oso andino.' : 'La guianza la recibe la agencia aliada del guía externo.') : 'El pago de la guianza llega directamente a la organización comunitaria, sin intermediarios.'}</div>
             ${exceso ? `<div class="alerta aviso">Solo quedan ${r.cupos} cupos para esta fecha. Reduce el número de personas.</div>` : ''}
+            ${c.salida === 'privada' && c.totalPersonas <= C.maxGrupo ? `<div class="small nota-compartida">¿Son ${C.maxGrupo} o menos? En el siguiente paso pueden elegir <b>salida compartida</b> con otros visitantes y pagar ${fmt(C.tarifaPersona)} de guianza por persona.</div>` : ''}
             <button class="btn btn-primario" data-action="reservar" data-k="reservar"${exceso ? ' disabled' : ''}>Continuar con la reserva</button>` : '<div class="alerta apagado">Esta ruta no recibe reservas para la fecha elegida.</div>'}
           </div>
         </aside>
@@ -469,6 +533,7 @@
             <div style="border-top:1px solid var(--linea);padding-top:14px;font-size:14px;color:var(--texto3);line-height:1.5"><b>${c.totalPersonas} ${c.totalPersonas === 1 ? 'persona' : 'personas'}</b> · máximo ${T.maxPorGuia} por guía: ${c.guias === 1 ? 'un guía alcanza' : c.guias + ' guías, se asignan por turno'}</div>
             ${exceso ? `<div class="alerta aviso" style="margin-top:12px">Solo quedan ${r.cupos} cupos en esta ruta para la fecha elegida.</div>` : ''}
           </section>
+          ${seccionSalida(r, c)}
           <section class="tarjeta form-seccion">
             <h2>¿Ingresarán con vehículo?</h2>
             <p class="muted" style="font-size:14px;margin:6px 0 0;line-height:1.5">Se cobra una tarifa por vehículo. Si no llevan, elige “Sin vehículo”.</p>
@@ -485,6 +550,7 @@
               <button type="button" class="btn btn-borde" data-action="cambiar-guia" data-k="cambiar-guia">Cambiar guía</button>
             </div>
             <p style="font-size:14px;line-height:1.5;color:var(--texto3);margin:12px 0 0">${g.externo ? `${fem(g, 'Guía externo autorizado', 'Guía externa autorizada')} por Parques dentro del 20 % de cupo para guías externos.${T.recargoPct > 0 ? ` Se suma un recargo del ${T.recargoPct} % sobre la tarifa de guianza, que se registra aparte para conservación.` : ''}` : `${fem(g, 'Guía comunitario', 'Guía comunitaria')} con certificación de ecoturismo comunitario. El pago llega directo a la organización, sin intermediarios.`}</p>
+            ${politicaGuia()}
           </section>
           <section class="tarjeta form-seccion">
             <h2>Póliza de accidentes y rescate</h2>
@@ -547,10 +613,16 @@
           ${fila('Personas', c.totalPersonas, 'fila-fuerte')}
           <div class="fila fila-fuerte" style="align-items:center"><span>Tu guía</span><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">${avatarGuia(g, 'avatar-mini')}${esc(g.nombre)} ${etiquetaGuia(g)}</span></div>
           ${fila('Vehículo', esc(veh.label) + (veh.tarifa ? ' · ' + fmt(c.vehiculo) : ''), 'fila-fuerte')}
+          ${fila('Tipo de salida', c.salida === 'compartida' ? 'Compartida con otros visitantes' : 'Privada · solo tu grupo', 'fila-fuerte')}
           ${c.recargo > 0 ? fila(`Recargo de conservación ${T.recargoPct} %`, fmt(c.recargo), 'fila-recargo') : ''}
           <div class="fila" style="border-top:1px solid var(--linea);padding-top:10px"><span>${solicitud ? 'Total a pagar' : 'Total pagado'}</span><span style="font-weight:700">${fmt(c.total)}</span></div>
         </div>
       </section>
+      ${c.salida === 'compartida' ? `<section class="tarjeta bloque"><h2 style="font-size:19px">Tu salida compartida</h2>${bloqueCompartida(r.id, Math.max(0, CFG.fechas.findIndex((x) => x.iso === k.fecha)), c.totalPersonas, T.guianza)}</section>` : ''}
+      <div class="conf-cols">
+        ${bloqueOso('Qué esperar: ¿veré al oso?')}
+        <section class="tarjeta bloque">${politicaGuia('Si tu guía no puede asistir')}</section>
+      </div>
       <div class="conf-cols">
         <section class="tarjeta bloque">
           <h2 style="font-size:19px">Llévalo al puesto de control</h2>
@@ -734,6 +806,7 @@
           guia: state.sel,
           personas: state.a,
           vehiculo: state.veh,
+          tipo: calculo().salida,
           aceptaCondiciones: state.acepta,
           autorizaDatos: state.autoriza,
           responsable: CFG.pedirDatosResponsable ? state.resp : undefined
@@ -809,6 +882,7 @@
     const toggle = (lista, valor, on) => (on ? [...new Set([...(lista || []), valor])] : (lista || []).filter((x) => x !== valor));
     if (t.dataset.action === 'fecha') setState({ d: Number(t.value) });
     else if (t.dataset.check) setState({ [t.dataset.check]: t.checked, errores: [] });
+    else if (t.dataset.tipo !== undefined) setState({ tipo: t.value });
     else if (t.dataset.encRol !== undefined) setState({ enc: { ...e, rol: t.value } });
     else if (t.dataset.encRadio) setState({ enc: { ...e, resp: { ...e.resp, [t.dataset.encRadio]: t.value } } });
     else if (t.dataset.encCheck) setState({ enc: { ...e, resp: { ...e.resp, [t.dataset.encCheck]: toggle(e.resp[t.dataset.encCheck], t.value, t.checked) } } });

@@ -23,6 +23,21 @@ test('si se reactiva el recargo del 20 %, el guía externo suma $24.000', () => 
   assert.strictEqual(c.total, 329000);
 });
 
+test('salida compartida: la guianza se cobra por persona', () => {
+  const T2 = { ...T, compartida: { tarifaPersona: 20000, minPersonas: 6, maxGrupo: 4, plazoHoras: 72 } };
+  const c = calcular(T2, [0, 3, 0, 0], 0, false, 'compartida');
+  assert.strictEqual(c.salida, 'compartida');
+  assert.strictEqual(c.guianza, 60000);
+  assert.strictEqual(c.total, 87000 + 24000 + 60000);
+});
+
+test('un grupo más grande que el máximo de la compartida sale como privada', () => {
+  const T2 = { ...T, compartida: { tarifaPersona: 20000, minPersonas: 6, maxGrupo: 4, plazoHoras: 72 } };
+  const c = calcular(T2, [0, 5, 0, 0], 0, false, 'compartida');
+  assert.strictEqual(c.salida, 'privada');
+  assert.strictEqual(c.guianza, T.guianza);
+});
+
 test('el reparto de la guianza suma 100 %', () => {
   assert.strictEqual(publico.repartoGuianza.reduce((t, r) => t + r.pct, 0), 100);
 });

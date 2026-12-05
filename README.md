@@ -138,6 +138,7 @@ Una fila por reserva:
 | Modo | Pago simulado / Solicitud |
 | Responsable · Documento · Correo · Teléfono | (si `PEDIR_DATOS_RESPONSABLE=true`) |
 | Autorización de datos (Ley 1581) | Sí |
+| Tipo de salida | Privada / Compartida |
 
 Las 17 primeras columnas son las del handoff; las demás se agregaron al final para no romper ese orden.
 
@@ -220,6 +221,11 @@ Todas están en [`.env.example`](.env.example) con comentarios. Si una variable 
 | `REPARTO_GUIANZA` | `Guía:70,Fondo comunitario:20,Formación de guías:5,Gestión de la asociación:5` | Cómo reparte la organización comunitaria el pago de la guianza (**ejemplo**). Se muestra en "¿A dónde va tu pago?". Debe sumar 100. |
 | `MAX_PERSONAS_POR_GUIA` | `10` | Define cuántos guías se asignan. |
 | `MAX_PERSONAS_POR_CATEGORIA` | `40` | Tope por rango de edad en una reserva. |
+| `SALIDA_COMPARTIDA_TARIFA_PERSONA` | `20000` | **Ejemplo.** Guianza por persona en una salida compartida. |
+| `SALIDA_COMPARTIDA_MIN_PERSONAS` | `6` | **Ejemplo.** Mínimo de personas para que la salida compartida se realice. |
+| `SALIDA_COMPARTIDA_MAX_GRUPO` | `4` | **Ejemplo.** Tamaño máximo del grupo que puede elegir salida compartida; los grupos más grandes salen en privada. |
+| `SALIDA_COMPARTIDA_PLAZO_HORAS` | `72` | **Ejemplo.** Con cuántas horas de anticipación se avisa si la compartida no completó el mínimo. |
+| `GUIA_AVISO_HORAS` | `24` | **Ejemplo.** Anticipación con la que se avisa un cambio de guía por fuerza mayor, cuando es posible. |
 
 Fórmula (en [`shared/calc.js`](shared/calc.js), la usan el navegador y el servidor):
 
@@ -227,11 +233,20 @@ Fórmula (en [`shared/calc.js`](shared/calc.js), la usan el navegador y el servi
 ingreso   = Σ (tarifa de categoría × personas)
 póliza    = personas × POLIZA_POR_PERSONA
 vehículo  = tarifa del vehículo elegido
-guianza   = TARIFA_GUIANZA (× guías si GUIANZA_POR_GUIA=true)
+guianza   = salida privada:    TARIFA_GUIANZA (× guías si GUIANZA_POR_GUIA=true)
+            salida compartida: personas × SALIDA_COMPARTIDA_TARIFA_PERSONA
 recargo   = guía externo ? guianza × RECARGO_EXTERNO_PORCENTAJE / 100 : 0
 total     = ingreso + póliza + vehículo + guianza + recargo
-guías     = ceil(personas / MAX_PERSONAS_POR_GUIA)
+guías     = ceil(personas / MAX_PERSONAS_POR_GUIA)   (1 en salida compartida)
 ```
+
+### Políticas que muestra la página
+
+Son propuestas para validar con la comunidad y Parques; los números están en `.env`.
+
+- **Tamaño del grupo.** En la reserva el visitante elige **salida privada** (solo su grupo, de 1 a 10 por guía, guianza completa; la página muestra cuánto sale por persona) o **salida compartida** (grupos de hasta `SALIDA_COMPARTIDA_MAX_GRUPO` personas se unen a otros visitantes y pagan `SALIDA_COMPARTIDA_TARIFA_PERSONA` por persona). La compartida muestra un "grupo en formación" con un conteo **de ejemplo** (todavía no se cuentan las reservas reales). Si `SALIDA_COMPARTIDA_PLAZO_HORAS` antes no se completa el mínimo, el visitante elige: pasar a privada pagando la diferencia, cambiar de fecha sin costo o reembolso completo.
+- **Ver al oso.** La portada, cada ruta y la confirmación dicen con honestidad que verlo es poco frecuente y que lo probable es encontrar sus rastros (huellas, rascaderos, restos de plantas). No se dan probabilidades porque no hay datos; si Parques los tiene por sector, se pueden agregar.
+- **Si el guía no puede asistir.** En "Tu guía" y en la confirmación: la organización asigna al siguiente guía en turno disponible para la ruta, fecha e idioma, y avisa con su perfil (`GUIA_AVISO_HORAS` antes, cuando es posible). El visitante acepta, elige otro guía, cambia la fecha o pide el reembolso de la guianza. El guía que canceló conserva su turno.
 
 ### Horarios y contacto
 
