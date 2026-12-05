@@ -156,12 +156,15 @@ La página trae una encuesta para validar el prototipo con visitantes y guías. 
 
 **Cómo funciona:**
 - **Sección A (ficha de trazabilidad):** fecha, nombre del actor y rol. El código `ENC-S5-0001`, `ENC-S5-0002`… lo asigna el servidor al enviar.
-- **Según el rol:** *Visitante / Turista de naturaleza* responde la **Sección B** (preguntas 1 a 7). *Guía local / Vaquiano / Sabedor* y *Funcionario / Aliado local* responden la **Sección C** (preguntas 8 a 10).
-- **Pregunta 6 con salto:** 6a pregunta con qué tipo de guía ingresaría. **6b** (recargo del 20 %) solo aparece si responde "Guía externo" o "Me es indiferente"; si no, queda vacía en la hoja. 6c pregunta los motivos (varias opciones y "Otro"). Las preguntas condicionales se marcan con `si: { campo, valores }` en `shared/encuesta.js`.
+- **Según el rol:** *Visitante / Turista de naturaleza* responde la **Sección B** (preguntas 1 a 11). *Guía local / Vaquiano / Sabedor* y *Funcionario / Aliado local* responden la **Sección C** (preguntas 12 a 14).
+- **Qué valida la Sección B:** proceso actual (1), mejora frente a hoy (2, escala neutra), elección de guía y etiqueta local (3), atractivo de tres aspectos por separado: guía local, calificaciones y comentarios, pago directo (4), facilidad de uso (5), preferencia de guía y motivos (6a y 6b), claridad del desglose del pago y percepción del precio (7), expectativa de ver al oso (8), confianza y qué la genera (9), intención de uso y recomendación de 0 a 10 (10) y una pregunta abierta (11). La pregunta del recargo del 20 % se eliminó porque la plataforma ya no lo cobra.
+- **Sección C:** acuerdo con que la rotación reparte de forma justa (12, escala neutra), viabilidad del celular en campo (13) y regla a ajustar (14).
+- **Versiones:** las respuestas anteriores a este cambio quedaron en la pestaña **`Encuestas v1`**; las nuevas van a `Encuestas` con las columnas actuales.
+- Las escalas cortas y la de 0 a 10 se muestran en una fila (`horizontal: true`). Las preguntas condicionales se marcan con `si: { campo, valores }` en `shared/encuesta.js`.
 - **Validación:** las preguntas de opción son obligatorias; las abiertas (7 y 10) son opcionales. Si se marca "Otro", hay que escribir cuál.
 - **Datos personales:** se pide autorizar su tratamiento (Ley 1581) porque se guarda el nombre.
 
-**Columnas de la pestaña `Encuestas`:** fecha y hora de registro, ID encuesta, fecha de aplicación, N.º de reserva, nombre, rol, sección respondida, autorización, y una columna por pregunta (`B1 Mecanismo utilizado`, `B1 … (otro)`, …, `C10 Regla indispensable a ajustar`). Las respuestas de varias opciones se separan con `;`.
+**Columnas de la pestaña `Encuestas`:** fecha y hora de registro, ID encuesta, fecha de aplicación, N.º de reserva, nombre, rol, sección respondida, autorización, y una columna por pregunta (`B1 Mecanismo utilizado`, `B1 … (otro)`, …, `C14 Regla indispensable a ajustar`). Las respuestas de varias opciones se separan con `;`.
 
 Los textos de las preguntas y opciones están en [`shared/encuesta.js`](shared/encuesta.js). La página y el servidor usan ese mismo archivo, así que basta con editarlo ahí. Dos cuidados cuando ya hay respuestas:
 - Si cambias el texto de una opción, las filas anteriores conservan el texto viejo.

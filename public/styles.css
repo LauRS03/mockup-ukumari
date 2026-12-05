@@ -300,6 +300,9 @@ button.tarjeta-ruta:hover .enlace-flecha, button.tarjeta-exp:hover .enlace-flech
 .campo-leyenda { font-size: 14px; font-weight: 600; color: var(--texto3); padding: 0; margin-bottom: 4px; }
 .opcion-enc { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 14px; border: 1px solid var(--borde-input); border-radius: 10px; background: #FFFFFF; font-size: 15px; line-height: 1.45; cursor: pointer; }
 .opcion-enc:hover { border-color: var(--musgo); }
+.grupo-horizontal { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; }
+.grupo-horizontal .opcion-enc { min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 6px; padding: 8px 6px; font-size: 13px; line-height: 1.25; }
+.grupo-horizontal .opcion-enc input { margin: 0; }
 .opcion-enc:has(input:checked) { border-color: var(--bosque); background: var(--local-bg); }
 .opcion-enc input { width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 20px; accent-color: var(--bosque); }
 .pregunta { border-top: 1px solid var(--linea); margin-top: 22px; padding-top: 20px; }

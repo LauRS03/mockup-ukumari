@@ -830,7 +830,7 @@
     const opciones = c.otro ? [...c.opciones, Encuesta.OTRO] : c.opciones;
     const marcada = (o) => (multiple ? Array.isArray(v) && v.includes(o) : v === o);
     const conOtro = c.otro && marcada(Encuesta.OTRO);
-    return `<fieldset class="grupo">
+    return `<fieldset class="grupo${c.horizontal ? ' grupo-horizontal' : ''}">
       ${leyenda}
       ${opciones.map((o, i) => `<label class="opcion-enc"><input type="${multiple ? 'checkbox' : 'radio'}" name="${c.id}" value="${esc(o)}" data-enc-${multiple ? 'check' : 'radio'}="${c.id}" data-k="${c.id}-${i}"${marcada(o) ? ' checked' : ''}><span>${esc(o)}${o === Encuesta.OTRO ? ':' : ''}</span></label>`).join('')}
       ${conOtro ? `<label class="campo" style="margin-top:6px"><span class="sr-only">Cuál otra opción</span><input type="text" maxlength="200" data-enc-texto="${c.id}_otro" value="${esc(r[c.id + '_otro'] || '')}" placeholder="¿Cuál?"></label>` : ''}
