@@ -249,10 +249,13 @@ Los datos con estructura (listas) están en [`data/catalogo.json`](data/catalogo
 - `estado`: `abierta`, `llena` o `suspendida`. Solo las `abierta` con `cupos > 0` se pueden reservar.
 - `cupos` / `capacidad`: cupos libres y totales (hoy son de ejemplo y no cambian con la fecha).
 
-**Guías** (`guias`): `externo: true/false` decide la etiqueta "GUÍA LOCAL" / "GUÍA EXTERNO" y el recargo. `servicios` es el número de servicios del mes: la página los ordena con la **balanza de rotación** (primero los locales con menos servicios, después los externos). `idiomas` alimenta el filtro Español / English. `organizacion` es quien recibe el pago de la guianza.
+**Guías** (`guias`): `externo: true/false` decide la etiqueta "GUÍA LOCAL" / "GUÍA EXTERNO" y el recargo. `servicios` es el número de servicios del mes: la página los ordena con la **balanza de rotación** (primero los locales con menos servicios, después los externos). `idiomas` alimenta el filtro Español / Inglés (escribe los idiomas en español). `organizacion` es quien recibe el pago de la guianza. `genero` (`mujer` / `hombre`) ajusta los textos ("autorizado" / "autorizada"); hoy hay 4 guías mujeres y 4 hombres.
 
-- **Calificaciones (`calificacion`, de 1 a 5; `resenas`, número de reseñas) y `comentarios`** (`autor`, `ciudad`, `fecha`, `estrellas`, `texto`): se muestran bajo el nombre del guía; los comentarios se despliegan con "Ver comentarios". Hoy son **de ejemplo** y no se recogen en la página.
-- **`procedencia`**: dónde vive el guía. Se muestra al pulsar el botón **i** junto a la etiqueta "GUÍA LOCAL" / "GUÍA EXTERNO", con una explicación de qué significa cada una (local: vive en el parque o en un sector cercano; externo: viene de fuera del territorio y su reserva suma el recargo de conservación). Hoy son textos **de ejemplo**.
+- **Foto (`foto`)**: si es `null`, se muestra un círculo con las `iniciales`. Yolanda Rincón, Diana Guerrero y Natalia Cárdenas aún no tienen foto.
+- **Calificaciones por tema (`calificaciones`)**: no hay una nota global, sino una por cada tema de `criterios` (al inicio del archivo): oso andino, aves y fauna, plantas del páramo, idiomas, seguridad y primeros auxilios, trato con el grupo. Cada valor va de 1 a 5. `resenas` es el número de reseñas. Para agregar o cambiar temas, edita `criterios` y usa el mismo `id` en `calificaciones`.
+- **`comentarios`** (`autor`, `ciudad`, `fecha`, `texto`): se despliegan con "Ver comentarios".
+- **"Conoce sobre mí"**: el botón muestra `sobreMi` (presentación en primera persona), `procedencia` (dónde vive) y qué significa ser guía local (vive en el parque o en un sector cercano) o externo (viene de fuera del territorio y su reserva suma el recargo de conservación).
+- Calificaciones, comentarios, presentaciones y lugares de residencia son **de ejemplo** y no se recogen en la página.
 - **El orden no depende de la calificación**, solo de la rotación. Además, el número de servicios del mes se muestra pequeño al final de la tarjeta y no junto al turno, para que un número bajo no se lea como "guía menos solicitado" y no aleje reservas de quien tiene el turno.
 
 **Experiencias** (`experiencias`): `nueva: true` muestra "Nueva · en evaluación" y no se puede reservar (regla 1 del handoff). `ruta` es el `id` de la ruta que se abre al pulsarla (`null` = solo informativa).

@@ -112,6 +112,7 @@ const config = {
     reglasGenerales: catalogo.reglasGenerales,
     notaVehiculosGeneral: catalogo.notaVehiculosGeneral,
     rutas: catalogo.rutas,
+    criterios: catalogo.criterios || [],
     guias,
     experiencias: catalogo.experiencias
   }

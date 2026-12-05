@@ -52,6 +52,7 @@
   if (!state.enc || typeof state.enc !== 'object' || !state.enc.resp) state.enc = encVacia();
   if (!Array.isArray(state.abiertos)) state.abiertos = [];
   if (!Array.isArray(state.infos)) state.infos = [];
+  if (!CFG.guias.some((g) => g.idiomas.includes(state.idioma))) state.idioma = inicial.idioma;
   if (!CFG.fechas[state.d]) state.d = CFG.fechaPorDefecto;
   if (!CFG.guias.some((g) => g.id === state.sel)) state.sel = inicial.sel;
   if (!CFG.rutas.some((r) => r.id === state.ruta)) state.ruta = inicial.ruta;
@@ -103,30 +104,46 @@
     if (r.estado === 'llena' || r.cupos <= 0) return { txt: 'Cupo lleno', cls: 'apagado' };
     return { txt: `${r.cupos} cupos`, cls: r.cupos < 10 ? 'aviso' : 'ok' };
   }
-  // ctx distingue dónde se abre la información (lista de guías o formulario) para no abrir ambas a la vez.
-  const etiquetaGuia = (g, ctx) => {
-    const tag = `<span class="etiqueta ${g.externo ? 'aviso' : 'ok'}">${g.externo ? 'GUÍA EXTERNO' : 'GUÍA LOCAL'}</span>`;
-    if (!ctx || !g.procedencia) return tag;
+  const etiquetaGuia = (g) => `<span class="etiqueta ${g.externo ? 'aviso' : 'ok'}">${g.externo ? 'GUÍA EXTERNO' : 'GUÍA LOCAL'}</span>`;
+  const avatarGuia = (g, cls = 'avatar') => (g.foto
+    ? `<img class="${cls}${g.externo ? ' externo' : ''}" src="${esc(g.foto)}" alt="${cls === 'avatar' ? 'Foto de ' + esc(g.nombre) : ''}" loading="lazy">`
+    : `<div class="${cls} avatar-iniciales${g.externo ? ' externo' : ''}" aria-hidden="true">${esc(g.iniciales || g.nombre.slice(0, 2))}</div>`);
+  const fem = (g, o, a) => (g.genero === 'mujer' ? a : o);
+
+  // ctx distingue dónde se abre la presentación (lista de guías o formulario) para no abrir ambas a la vez.
+  const botonSobreMi = (g, ctx) => {
+    if (!g.sobreMi && !g.procedencia) return '';
     const id = `${ctx}-${g.id}`;
     const on = state.infos.includes(id);
-    return `${tag}<button type="button" class="info-btn" data-action="info" data-id="${esc(id)}" data-k="info-${esc(id)}" aria-expanded="${on}" aria-controls="info-${esc(id)}" title="¿Qué significa?" aria-label="Qué significa ${g.externo ? 'guía externo' : 'guía local'} y de dónde es ${esc(g.nombre)}">i</button>`;
+    return `<button type="button" class="btn btn-borde btn-chico" data-action="info" data-id="${esc(id)}" data-k="info-${esc(id)}" aria-expanded="${on}" aria-controls="info-${esc(id)}">${on ? 'Ocultar' : 'Conoce sobre mí'}<span class="sr-only">: ${esc(g.nombre)}</span></button>`;
   };
-  const infoGuia = (g, ctx) => {
+  const panelSobreMi = (g, ctx) => {
     const id = `${ctx}-${g.id}`;
-    if (!g.procedencia || !state.infos.includes(id)) return '';
+    if (!state.infos.includes(id)) return '';
     return `<div class="info-guia ${g.externo ? 'externo' : 'local'}" id="info-${esc(id)}">
-      <b>${g.externo ? 'Guía externo: viene de fuera del territorio.' : 'Guía local: vive en el parque o en un sector cercano.'}</b>
-      <p>${esc(g.procedencia)}</p>
+      ${g.sobreMi ? `<p class="sobre-mi">“${esc(g.sobreMi)}”</p>` : ''}
+      ${g.procedencia ? `<p><b>Dónde vivo:</b> ${esc(g.procedencia)}</p>` : ''}
       <p class="small">${g.externo
-        ? `Está autorizado por Parques dentro del 20 % de cupo para guías externos. Si lo eliges, se suma un ${T.recargoPct} % sobre la guianza que va al fondo de conservación del oso andino.`
-        : 'Es parte de la comunidad y tiene certificación de ecoturismo comunitario. Lo que pagas por la guianza llega directo a su organización.'}</p>
+        ? `<b>${fem(g, 'Guía externo', 'Guía externa')}:</b> viene de fuera del territorio. Está ${fem(g, 'autorizado', 'autorizada')} por Parques dentro del 20 % de cupo para guías externos. Si ${fem(g, 'lo', 'la')} eliges, se suma un ${T.recargoPct} % sobre la guianza que va al fondo de conservación del oso andino.`
+        : `<b>Guía local:</b> vive en el parque o en un sector cercano, es parte de la comunidad y tiene certificación de ecoturismo comunitario. Lo que pagas por la guianza llega directo a su organización.`}</p>
     </div>`;
   };
   const metaGuia = (g) => [g.organizacion, g.certificacion, g.idiomas.join(' / ')].join(' · ');
-  const estrellas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
-  const calificacion = (g) => (g.calificacion
-    ? `<div class="guia-calificacion"><span class="estrellas" aria-hidden="true">${estrellas(g.calificacion)}</span><b>${g.calificacion.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b><span class="muted">(${g.resenas} reseñas)</span><span class="sr-only">de 5 estrellas</span></div>`
-    : '');
+  const decimal = (n) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const calificaciones = (g) => {
+    if (!g.calificaciones || !CFG.criterios.length) return '';
+    return `<div class="criterios" role="list" aria-label="Calificaciones por tema">
+      ${CFG.criterios.filter((c) => g.calificaciones[c.id] != null).map((c) => {
+        const v = g.calificaciones[c.id];
+        return `<div class="criterio" role="listitem">
+          <span class="criterio-nombre">${esc(c.label)}</span>
+          <span class="barra" aria-hidden="true"><i style="width:${Math.round((v / 5) * 100)}%"></i></span>
+          <b>${decimal(v)}</b><span class="sr-only"> de 5</span>
+        </div>`;
+      }).join('')}
+    </div>
+    ${g.resenas ? `<div class="criterios-nota">Según ${g.resenas} reseñas de visitantes</div>` : ''}`;
+  };
 
   function setAge(i, delta) {
     const m = state.a.slice();
@@ -338,20 +355,21 @@
                 const abierto = state.abiertos.includes(x.id);
                 const coms = x.comentarios || [];
                 return `<div class="tarjeta guia" data-elegido="${on}">
-                  <img class="avatar${x.externo ? ' externo' : ''}" src="${esc(x.foto)}" alt="Foto de ${esc(x.nombre)}" loading="lazy">
+                  ${avatarGuia(x)}
                   <div class="guia-info">
-                    <div class="guia-nombre"><span class="h">${esc(x.nombre)}</span>${etiquetaGuia(x, 'lista')}</div>
-                    ${infoGuia(x, 'lista')}
-                    ${calificacion(x)}
+                    <div class="guia-nombre"><span class="h">${esc(x.nombre)}</span>${etiquetaGuia(x)}</div>
                     <div class="guia-rol">${esc(x.rol)}</div>
                     <div class="guia-meta">${esc(metaGuia(x))}</div>
+                    <div style="margin-top:10px">${botonSobreMi(x, 'lista')}</div>
+                    ${panelSobreMi(x, 'lista')}
                   </div>
                   <div class="guia-turno${x.externo ? ' externo' : ''}"><b>${esc(x.turno)}</b>${esc(x.nota)}</div>
                   <button class="btn ${on ? 'btn-primario' : 'btn-borde'}" data-action="guia" data-id="${esc(x.id)}" data-k="guia-${esc(x.id)}" aria-pressed="${on}">${on ? 'Elegido' : 'Elegir'}<span class="sr-only"> a ${esc(x.nombre)}</span></button>
                   <div class="guia-extra">
+                    ${calificaciones(x)}
                     ${coms.length ? `<button class="btn-texto guia-ver" data-action="comentarios" data-id="${esc(x.id)}" data-k="coms-${esc(x.id)}" aria-expanded="${abierto}" aria-controls="coms-${esc(x.id)}">${abierto ? 'Ocultar comentarios' : `Ver comentarios (${coms.length})`}</button>` : ''}
                     ${abierto ? `<ul class="comentarios" id="coms-${esc(x.id)}">${coms.map((c) => `<li>
-                      <div class="comentario-cab"><span class="estrellas" aria-hidden="true">${estrellas(c.estrellas)}</span><span class="sr-only">${c.estrellas} de 5 estrellas.</span><b>${esc(c.autor)}</b><span class="muted">· ${esc(c.ciudad)} · ${esc(c.fecha)}</span></div>
+                      <div class="comentario-cab"><b>${esc(c.autor)}</b><span class="muted">· ${esc(c.ciudad)} · ${esc(c.fecha)}</span></div>
                       <p>${esc(c.texto)}</p>
                     </li>`).join('')}</ul>` : ''}
                     <div class="guia-servicios">${x.servicios} ${x.servicios === 1 ? 'servicio' : 'servicios'} este mes</div>
@@ -437,8 +455,8 @@
           <section class="tarjeta form-seccion">
             <h2>Tu guía</h2>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:14px">
-              <img class="avatar${g.externo ? ' externo' : ''}" src="${esc(g.foto)}" alt="Foto de ${esc(g.nombre)}">
-              <div class="guia-info"><div class="guia-nombre"><span class="h">${esc(g.nombre)}</span>${etiquetaGuia(g, 'reserva')}</div>${infoGuia(g, 'reserva')}${calificacion(g)}<div class="guia-rol">${esc(g.rol)}</div></div>
+              ${avatarGuia(g)}
+              <div class="guia-info"><div class="guia-nombre"><span class="h">${esc(g.nombre)}</span>${etiquetaGuia(g)}</div><div class="guia-rol">${esc(g.rol)}</div><div style="margin-top:10px">${botonSobreMi(g, 'reserva')}</div>${panelSobreMi(g, 'reserva')}</div>
               <button type="button" class="btn btn-borde" data-action="cambiar-guia" data-k="cambiar-guia">Cambiar guía</button>
             </div>
             <p style="font-size:14px;line-height:1.5;color:var(--texto3);margin:12px 0 0">${g.externo ? `Guía externo autorizado por Parques dentro del 20 % de cupo. Se suma un recargo del ${T.recargoPct} % sobre la tarifa de guianza, que se registra aparte para conservación.` : 'Guía comunitario con certificación de ecoturismo comunitario. El pago llega directo a la organización, sin intermediarios.'}</p>
@@ -500,7 +518,7 @@
           ${fila('Ruta', esc(r.nombre), 'fila-fuerte')}
           ${fila('Fecha', esc(f ? f.corta : k.fecha), 'fila-fuerte')}
           ${fila('Personas', c.totalPersonas, 'fila-fuerte')}
-          <div class="fila fila-fuerte" style="align-items:center"><span>Tu guía</span><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><img class="avatar-mini" src="${esc(g.foto)}" alt="">${esc(g.nombre)} ${etiquetaGuia(g)}</span></div>
+          <div class="fila fila-fuerte" style="align-items:center"><span>Tu guía</span><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">${avatarGuia(g, 'avatar-mini')}${esc(g.nombre)} ${etiquetaGuia(g)}</span></div>
           ${fila('Vehículo', esc(veh.label) + (veh.tarifa ? ' · ' + fmt(c.vehiculo) : ''), 'fila-fuerte')}
           ${g.externo ? fila(`Recargo de conservación ${T.recargoPct} %`, fmt(c.recargo), 'fila-recargo') : ''}
           <div class="fila" style="border-top:1px solid var(--linea);padding-top:10px"><span>${solicitud ? 'Total a pagar' : 'Total pagado'}</span><span style="font-weight:700">${fmt(c.total)}</span></div>
