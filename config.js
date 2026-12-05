@@ -103,7 +103,7 @@ const config = {
         { id: 'bus', label: 'Bus', tarifa: num('TARIFA_BUS', 113000) }
       ],
       guianza: num('TARIFA_GUIANZA', 120000),
-      guianzaPorGuia: bool('GUIANZA_POR_GUIA', false),
+      guianzaPorGuia: bool('GUIANZA_POR_GUIA', true),
       polizaPorPersona: num('POLIZA_POR_PERSONA', 8000),
       recargoPct,
       maxPorGuia: Math.max(1, num('MAX_PERSONAS_POR_GUIA', 10)),
@@ -129,6 +129,7 @@ const config = {
     notaVehiculosGeneral: catalogo.notaVehiculosGeneral,
     rutas: catalogo.rutas,
     criterios: catalogo.criterios || [],
+    poliza: catalogo.poliza || null,
     repartoGuianza,
     guias,
     experiencias: catalogo.experiencias

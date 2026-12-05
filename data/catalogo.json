@@ -1,5 +1,5 @@
 {
-  "_aviso": "Datos de EJEMPLO. Cupos, guías, servicios del mes, asignación a organizaciones, lugares de residencia, presentaciones, calificaciones y comentarios son inventados. Reemplazar con datos reales validados por la comunidad y Parques.",
+  "_aviso": "Datos de EJEMPLO. Cupos, guías, servicios del mes, asignación a organizaciones, lugares de residencia, presentaciones, calificaciones, comentarios, coberturas de la póliza y detalles de las experiencias son inventados. Las galerías de las rutas usan fotos de referencia. Reemplazar con datos reales validados por la comunidad y Parques.",
   "criterios": [
     {
       "id": "oso",
@@ -63,7 +63,21 @@
       "reglasExtra": [
         "Los vehículos no pueden subir hasta la cabaña del parque en el sector Lagunas de Siecha."
       ],
-      "notaVehiculos": "En Lagunas de Siecha los vehículos no pueden subir hasta la cabaña del parque."
+      "notaVehiculos": "En Lagunas de Siecha los vehículos no pueden subir hasta la cabaña del parque.",
+      "galeria": [
+        {
+          "img": "/img/laguna.jpg",
+          "texto": "Lagunas de Siecha"
+        },
+        {
+          "img": "/img/frailejones.jpg",
+          "texto": "Frailejones del páramo de Chingaza"
+        },
+        {
+          "img": "/img/oso.jpg",
+          "texto": "Oso andino (foto de referencia)"
+        }
+      ]
     },
     {
       "id": "plantas-del-camino",
@@ -92,7 +106,17 @@
         "Observación responsable de fauna"
       ],
       "reglasExtra": [],
-      "notaVehiculos": ""
+      "notaVehiculos": "",
+      "galeria": [
+        {
+          "img": "/img/laguna_chingaza.jpg",
+          "texto": "Laguna de Chingaza"
+        },
+        {
+          "img": "/img/frailejones.jpg",
+          "texto": "Frailejones del páramo de Chingaza"
+        }
+      ]
     },
     {
       "id": "suasie",
@@ -115,7 +139,21 @@
         "Rastros del oso con baquiano"
       ],
       "reglasExtra": [],
-      "notaVehiculos": ""
+      "notaVehiculos": "",
+      "galeria": [
+        {
+          "img": "/img/suasie.jpg",
+          "texto": "Entrada al sendero Suasie"
+        },
+        {
+          "img": "/img/frailejones.jpg",
+          "texto": "Frailejones del páramo de Chingaza"
+        },
+        {
+          "img": "/img/laguna_chingaza.jpg",
+          "texto": "Laguna de Chingaza"
+        }
+      ]
     },
     {
       "id": "laguna-seca",
@@ -137,7 +175,17 @@
         "Caminata interpretativa"
       ],
       "reglasExtra": [],
-      "notaVehiculos": ""
+      "notaVehiculos": "",
+      "galeria": [
+        {
+          "img": "/img/laguna_seca.jpg",
+          "texto": "Sendero Laguna Seca"
+        },
+        {
+          "img": "/img/frailejones.jpg",
+          "texto": "Frailejones del páramo de Chingaza"
+        }
+      ]
     },
     {
       "id": "buitrago",
@@ -166,7 +214,17 @@
         "Plantas medicinales del páramo"
       ],
       "reglasExtra": [],
-      "notaVehiculos": ""
+      "notaVehiculos": "",
+      "galeria": [
+        {
+          "img": "/img/frailejones.jpg",
+          "texto": "Frailejones en el sector Piedras Gordas"
+        },
+        {
+          "img": "/img/laguna.jpg",
+          "texto": "Lagunas del páramo de Chingaza"
+        }
+      ]
     },
     {
       "id": "chuza",
@@ -186,7 +244,13 @@
       "guiasTexto": "Cerrada por Parques",
       "actividades": [],
       "reglasExtra": [],
-      "notaVehiculos": ""
+      "notaVehiculos": "",
+      "galeria": [
+        {
+          "img": "/img/chuza.jpg",
+          "texto": "Embalse de Chuza"
+        }
+      ]
     }
   ],
   "guias": [
@@ -1151,7 +1215,15 @@
       "tiempo": "3 h",
       "img": "/img/oso.jpg",
       "nueva": false,
-      "ruta": "suasie"
+      "ruta": "suasie",
+      "id": "rastros-oso",
+      "descripcion": "Caminata lenta con un baquiano para encontrar y leer huellas, rascaderos y comederos del oso andino. Aprenderás qué come, cómo se mueve y por qué es clave para el páramo.",
+      "incluye": [
+        "Guía baquiano certificado",
+        "Explicación de los rastros y de cómo se hace el monitoreo del oso",
+        "Préstamo de binoculares para el grupo"
+      ],
+      "tenEnCuenta": "Ver al oso es poco frecuente: el centro de la experiencia son sus rastros."
     },
     {
       "titulo": "Frailejones y relatos del páramo",
@@ -1160,7 +1232,14 @@
       "tiempo": "2 h 30",
       "img": "/img/frailejones.jpg",
       "nueva": false,
-      "ruta": "plantas-del-camino"
+      "ruta": "plantas-del-camino",
+      "id": "frailejones-relatos",
+      "descripcion": "Recorrido entre frailejones con sabedores de Turiandes, que cuentan cómo se ha vivido en el páramo y para qué sirven sus plantas.",
+      "incluye": [
+        "Sabedor o sabedora de la comunidad",
+        "Relatos del territorio durante el recorrido"
+      ],
+      "tenEnCuenta": "Recorrido tranquilo, apto para familias."
     },
     {
       "titulo": "Memoria del agua",
@@ -1169,7 +1248,14 @@
       "tiempo": "2 h",
       "img": "/img/laguna_chingaza.jpg",
       "nueva": false,
-      "ruta": "siecha"
+      "ruta": "siecha",
+      "id": "memoria-agua",
+      "descripcion": "Visita a las lagunas con sabedores que cuentan su historia y por qué el agua del páramo llega hasta las casas de Bogotá.",
+      "incluye": [
+        "Sabedor o sabedora de la comunidad",
+        "Explicación del ciclo del agua en el páramo"
+      ],
+      "tenEnCuenta": "Se camina junto a las lagunas; lleva impermeable."
     },
     {
       "titulo": "Amanecer de aves",
@@ -1178,7 +1264,15 @@
       "tiempo": "3 h",
       "img": "/img/laguna.jpg",
       "nueva": false,
-      "ruta": "buitrago"
+      "ruta": "buitrago",
+      "id": "aves",
+      "descripcion": "Observación de aves con un guía comunitario certificado. Empieza con el primer ingreso permitido (7:00 a. m.), cuando las aves están más activas.",
+      "incluye": [
+        "Guía de aves certificado",
+        "Préstamo de binoculares",
+        "Lista de las aves vistas en la salida"
+      ],
+      "tenEnCuenta": "Por los horarios del parque no se puede entrar antes de las 7:00 a. m."
     },
     {
       "titulo": "Plantas medicinales del páramo",
@@ -1187,7 +1281,14 @@
       "tiempo": "1 h 30",
       "img": null,
       "nueva": false,
-      "ruta": "buitrago"
+      "ruta": "buitrago",
+      "id": "plantas-medicinales",
+      "descripcion": "Sabedoras comparten las plantas del páramo, sus usos y los remedios que han pasado de generación en generación.",
+      "incluye": [
+        "Sabedora de la comunidad",
+        "Recorrido de reconocimiento de plantas"
+      ],
+      "tenEnCuenta": "No se permite extraer plantas del parque: se observan y se explican en el camino."
     },
     {
       "titulo": "Fogón campesino",
@@ -1196,7 +1297,14 @@
       "tiempo": "2 h",
       "img": null,
       "nueva": true,
-      "ruta": null
+      "ruta": null,
+      "id": "fogon",
+      "descripcion": "Cocina tradicional con familias de la vereda: papas nativas, hierbas y recetas del páramo alrededor del fogón.",
+      "incluye": [
+        "Comida preparada por la familia anfitriona",
+        "Relatos de la vida campesina"
+      ],
+      "tenEnCuenta": "Está en evaluación: Parques y la comunidad revisan que sea compatible con el hábitat del oso antes de ofrecerla."
     },
     {
       "titulo": "Hilos y lana: artesanías",
@@ -1205,7 +1313,14 @@
       "tiempo": "2 h",
       "img": null,
       "nueva": true,
-      "ruta": null
+      "ruta": null,
+      "id": "artesanias",
+      "descripcion": "Taller con artesanos y artesanas de la comunidad para conocer el tejido con lana de la vereda.",
+      "incluye": [
+        "Taller guiado",
+        "Materiales para un tejido pequeño"
+      ],
+      "tenEnCuenta": "Está en evaluación: todavía no se puede reservar."
     },
     {
       "titulo": "Noche de estrellas",
@@ -1214,7 +1329,31 @@
       "tiempo": "1 noche",
       "img": null,
       "nueva": false,
-      "ruta": null
+      "ruta": null,
+      "id": "estrellas",
+      "descripcion": "Astroturismo con alojamiento rural comunitario: observación del cielo del páramo y noche en la zona de alojamiento.",
+      "incluye": [
+        "Hospedaje rural comunitario",
+        "Guía para la observación del cielo"
+      ],
+      "tenEnCuenta": "Para camping o albergue el ingreso es hasta las 11:30 a. m. Pregunta disponibilidad por teléfono o correo."
     }
-  ]
+  ],
+  "poliza": {
+    "aviso": "Coberturas de EJEMPLO. El detalle real depende del convenio con la aseguradora; confirmar antes de publicar.",
+    "vigencia": "Desde tu ingreso al área protegida hasta tu salida, el día de la visita (pasadía). Si acampas o te hospedas, cubre las noches reservadas.",
+    "cubre": [
+      "Atención médica por accidentes durante la visita (caídas, torceduras, cortes, golpes).",
+      "Rescate y evacuación en montaña hasta el puesto de salud más cercano.",
+      "Traslado en ambulancia cuando sea necesario.",
+      "Indemnización por muerte accidental o incapacidad permanente por accidente."
+    ],
+    "noCubre": [
+      "Enfermedades o condiciones de salud que ya tenías antes de la visita.",
+      "Accidentes por salirte de los senderos o por no seguir las normas del parque y las indicaciones del guía.",
+      "Accidentes bajo efectos de alcohol o sustancias psicoactivas.",
+      "Objetos personales perdidos o dañados."
+    ],
+    "enAccidente": "Avisa de inmediato a tu guía. El guía activa el protocolo de emergencia con los guardaparques y la línea de la aseguradora; el número de la póliza llega a tu correo con la confirmación."
+  }
 }

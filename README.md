@@ -215,7 +215,7 @@ Todas están en [`.env.example`](.env.example) con comentarios. Si una variable 
 | `TARIFA_EXENTOS` | `0` | Parques (menores de 5 y mayores de 62) |
 | `TARIFA_AUTOMOVIL` / `TARIFA_VAN` / `TARIFA_BUS` | `21000` / `54000` / `113000` | Parques |
 | `TARIFA_GUIANZA` | `120000` | **Ejemplo.** Tarifa por grupo. |
-| `GUIANZA_POR_GUIA` | `false` | Si `true`, la guianza se cobra por cada guía (grupos de más de 10). |
+| `GUIANZA_POR_GUIA` | `true` | La tarifa de guianza es **por guía**. Cada guía acompaña hasta `MAX_PERSONAS_POR_GUIA` (10) personas; desde la persona 11 el parque exige un guía adicional y se cobra su guianza (11 personas = 2 guías = $240.000). |
 | `POLIZA_POR_PERSONA` | `8000` | **Ejemplo.** No hay convenio todavía. |
 | `RECARGO_EXTERNO_PORCENTAJE` | `0` | Recargo de conservación sobre la guianza si el guía es externo. **Hoy está desactivado (0).** La propuesta original usaba 20; si se pone un valor mayor que 0 vuelven el cobro y todos los textos del fondo de conservación. |
 | `REPARTO_GUIANZA` | `Guía:70,Fondo comunitario:20,Formación de guías:5,Gestión de la asociación:5` | Cómo reparte la organización comunitaria el pago de la guianza (**ejemplo**). Se muestra en "¿A dónde va tu pago?". Debe sumar 100. |
@@ -245,6 +245,8 @@ guías     = ceil(personas / MAX_PERSONAS_POR_GUIA)   (1 en salida compartida)
 Son propuestas para validar con la comunidad y Parques; los números están en `.env`.
 
 - **Tamaño del grupo.** En la reserva el visitante elige **salida privada** (solo su grupo, de 1 a 10 por guía, guianza completa; la página muestra cuánto sale por persona) o **salida compartida** (grupos de hasta `SALIDA_COMPARTIDA_MAX_GRUPO` personas se unen a otros visitantes y pagan `SALIDA_COMPARTIDA_TARIFA_PERSONA` por persona). La compartida muestra un "grupo en formación" con un conteo **de ejemplo** (todavía no se cuentan las reservas reales). Si `SALIDA_COMPARTIDA_PLAZO_HORAS` antes no se completa el mínimo, el visitante elige: pasar a privada pagando la diferencia, cambiar de fecha sin costo o reembolso completo.
+- **Grupo por defecto.** El buscador empieza en 1 persona.
+- **Volver arriba.** En páginas largas aparece un botón flotante "↑ Volver arriba".
 - **Ver al oso.** La portada, cada ruta y la confirmación dicen con honestidad que verlo es poco frecuente y que lo probable es encontrar sus rastros (huellas, rascaderos, restos de plantas). No se dan probabilidades porque no hay datos; si Parques los tiene por sector, se pueden agregar.
 - **Si el guía no puede asistir.** En "Tu guía" y en la confirmación: la organización asigna al siguiente guía en turno disponible para la ruta, fecha e idioma, y avisa con su perfil (`GUIA_AVISO_HORAS` antes, cuando es posible). El visitante acepta, elige otro guía, cambia la fecha o pide el reembolso de la guianza. El guía que canceló conserva su turno.
 
@@ -274,7 +276,11 @@ Los datos con estructura (listas) están en [`data/catalogo.json`](data/catalogo
 - Calificaciones, comentarios, presentaciones y lugares de residencia son **de ejemplo** y no se recogen en la página.
 - **El orden no depende de la calificación**, solo de la rotación. Además, el número de servicios del mes se muestra pequeño al final de la tarjeta y no junto al turno, para que un número bajo no se lea como "guía menos solicitado" y no aleje reservas de quien tiene el turno.
 
-**Experiencias** (`experiencias`): `nueva: true` muestra "Nueva · en evaluación" y no se puede reservar (regla 1 del handoff). `ruta` es el `id` de la ruta que se abre al pulsarla (`null` = solo informativa).
+**Experiencias** (`experiencias`): cada tarjeta abre su propia página (`#/experiencia/<id>`) con `descripcion`, `incluye` y `tenEnCuenta`. `nueva: true` muestra "Nueva · en evaluación" y no se puede reservar (regla 1 del handoff). `ruta` es el `id` de la ruta donde se reserva; con `null` la página muestra el contacto para reservar por teléfono o correo.
+
+**Galería de cada ruta** (`galeria` en cada ruta): fotos con su texto; se abren en grande con anterior / siguiente y se cierran con Esc. Hoy varias son fotos de referencia del páramo: reemplázalas por fotos reales de cada sendero.
+
+**Póliza** (`poliza`): vigencia, qué cubre, qué no cubre y qué hacer en un accidente. Se muestra con el botón "¿Qué cubre la póliza?" en la reserva y en la confirmación. Las coberturas son **de ejemplo**: los documentos de Parques no las detallan, hay que confirmarlas con la aseguradora.
 
 Las imágenes van en `public/img/` y se referencian como `/img/nombre.jpg`.
 

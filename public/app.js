@@ -25,12 +25,14 @@
   const inicial = {
     step: 'home',
     d: CFG.fechaPorDefecto,
-    a: [0, 5, 0, 0],
+    a: [0, 1, 0, 0],
     veh: 0,
     sel: CFG.guias[0] && CFG.guias[0].id,
     ruta: CFG.rutas[0] && CFG.rutas[0].id,
     filtro: 'Todas',
     tipo: 'privada',
+    foto: null,
+    polizaAbierta: false,
     idioma: 'Español',
     abiertos: [],
     infos: [],
@@ -54,6 +56,7 @@
   if (!Array.isArray(state.abiertos)) state.abiertos = [];
   if (!Array.isArray(state.infos)) state.infos = [];
   if (!CFG.guias.some((g) => g.idiomas.includes(state.idioma))) state.idioma = inicial.idioma;
+  state.foto = null;
   if (!CFG.fechas[state.d]) state.d = CFG.fechaPorDefecto;
   if (!CFG.guias.some((g) => g.id === state.sel)) state.sel = inicial.sel;
   if (!CFG.rutas.some((r) => r.id === state.ruta)) state.ruta = inicial.ruta;
@@ -75,11 +78,14 @@
     if (partes[0] === 'reserva') return { step: 'reserva' };
     if (partes[0] === 'confirmacion' && state.conf) return { step: 'conf' };
     if (partes[0] === 'encuesta') return { step: 'encuesta' };
+    if (partes[0] === 'experiencia' && CFG.experiencias.some((x) => x.id === partes[1])) return { step: 'experiencia', exp: partes[1] };
     return { step: 'home' };
   }
   function ir(step, extra = {}) {
     const hashes = { reserva: '#/reserva', conf: '#/confirmacion', encuesta: '#/encuesta' };
-    const hash = step === 'ruta' ? '#/ruta/' + (extra.ruta || state.ruta) : hashes[step] || '#/';
+    const hash = step === 'ruta' ? '#/ruta/' + (extra.ruta || state.ruta)
+      : step === 'experiencia' ? '#/experiencia/' + (extra.exp || state.exp)
+      : hashes[step] || '#/';
     setState({ ...extra, step }, { render: false });
     if (location.hash !== hash) location.hash = hash;
     else render();
@@ -106,6 +112,53 @@
     <h2>${titulo}</h2>
     <p>${TEXTO_OSO}</p>
   </section>`;
+
+  const expActual = () => CFG.experiencias.find((x) => x.id === state.exp);
+
+  function galeriaRuta(r) {
+    const fotos = r.galeria || [];
+    if (!fotos.length) return '';
+    return `<div class="galeria" aria-label="Fotos de ${esc(r.nombre)}">
+      ${fotos.map((f, i) => `<button class="galeria-item" data-action="foto" data-i="${i}" data-k="foto-${i}" aria-label="Ver foto: ${esc(f.texto)}">
+        <img src="${esc(f.img)}" alt="" loading="lazy"><span>${esc(f.texto)}</span>
+      </button>`).join('')}
+      ${CFG.mostrarAvisoEjemplo ? '<p class="small muted galeria-nota">Algunas son fotos de referencia del páramo de Chingaza.</p>' : ''}
+    </div>`;
+  }
+  function visorFoto(r) {
+    const fotos = r.galeria || [];
+    const i = state.foto;
+    if (i === null || i === undefined || !fotos[i]) return '';
+    const f = fotos[i];
+    return `<div class="visor" role="dialog" aria-modal="true" aria-label="Foto ${i + 1} de ${fotos.length}: ${esc(f.texto)}">
+      <button class="visor-fondo" data-action="cerrar-foto" tabindex="-1" aria-hidden="true"></button>
+      <figure>
+        <img src="${esc(f.img)}" alt="${esc(f.texto)}">
+        <figcaption>${esc(f.texto)} · ${i + 1} de ${fotos.length}</figcaption>
+      </figure>
+      <div class="visor-botones">
+        ${fotos.length > 1 ? `<button class="btn btn-borde" data-action="foto" data-i="${(i - 1 + fotos.length) % fotos.length}" data-k="foto-ant">← Anterior</button>` : ''}
+        <button class="btn btn-primario" data-action="cerrar-foto" data-k="cerrar-foto">Cerrar</button>
+        ${fotos.length > 1 ? `<button class="btn btn-borde" data-action="foto" data-i="${(i + 1) % fotos.length}" data-k="foto-sig">Siguiente →</button>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function detallePoliza(ctx) {
+    const p = CFG.poliza;
+    if (!p) return '';
+    const abierta = state.polizaAbierta;
+    return `<button type="button" class="btn btn-borde btn-chico" style="margin-top:12px" data-action="poliza" data-k="poliza-${ctx}" aria-expanded="${abierta}" aria-controls="poliza-${ctx}">${abierta ? 'Ocultar coberturas' : '¿Qué cubre la póliza?'}</button>
+    ${abierta ? `<div class="poliza-detalle" id="poliza-${ctx}">
+      <p><b>Vigencia:</b> ${esc(p.vigencia)}</p>
+      <div class="poliza-cols">
+        <div><b>Cubre</b><ul>${p.cubre.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div><b>No cubre</b><ul>${p.noCubre.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      </div>
+      <p><b>Si tienes un accidente:</b> ${esc(p.enAccidente)}</p>
+      ${CFG.mostrarAvisoEjemplo && p.aviso ? `<p class="small muted">${esc(p.aviso)}</p>` : ''}
+    </div>` : ''}`;
+  }
 
   // Personas ya inscritas en la salida compartida: valor de ejemplo estable por ruta y fecha.
   const inscritosEjemplo = (rutaId, dIdx) => ((dIdx * 3 + rutaId.length) % Math.max(1, C.minPersonas - 2)) + 1;
@@ -136,7 +189,7 @@
       <h2>¿Cómo quieren ir?</h2>
       <p class="muted" style="font-size:14px;margin:6px 0 0;line-height:1.5">Si son pocos, pueden compartir la salida con otros visitantes y pagar menos guianza. Siempre hay máximo ${T.maxPorGuia} personas por guía.</p>
       <fieldset class="grupo"><legend class="sr-only">Tipo de salida</legend>
-        ${opcion('privada', 'Salida privada · solo tu grupo', `Guianza completa: ${fmt(privada)}${n > 1 ? ` (${fmt(Math.round(privada / n))} por persona)` : ''}. Sale con cualquier número de personas.`, false)}
+        ${opcion('privada', 'Salida privada · solo tu grupo', `Guianza: ${fmt(T.guianza)} por guía; cada guía acompaña hasta ${T.maxPorGuia} personas.${c.guias > 1 ? ` Tu grupo necesita ${c.guias} guías: ${fmt(privada)}.` : ''}${n > 1 ? ` Sale a ${fmt(Math.round(privada / n))} por persona.` : ''}`, false)}
         ${opcion('compartida', 'Salida compartida · con otros visitantes', `${fmt(C.tarifaPersona)} de guianza por persona. Para grupos de hasta ${C.maxGrupo} personas; sale cuando el grupo reúne mínimo ${C.minPersonas}.`, !puede)}
       </fieldset>
       ${!puede ? `<p class="small muted" style="margin:8px 0 0">Con ${n} personas la salida es privada: la compartida es para grupos de hasta ${C.maxGrupo}.</p>` : ''}
@@ -267,7 +320,9 @@
         <div class="pago-para">Reparto interno de la organización${ej}.</div>`
       : '';
     const tituloGuianza = c.salida === 'compartida' ? `Guianza · salida compartida · ${n} × ${fmt(C.tarifaPersona)}${ej}` : `Guianza · salida privada${guiasTxt}${ej}`;
-    const compartidaTxt = c.salida === 'compartida' ? 'Es tu parte de la guianza de una salida con otros visitantes. ' : '';
+    const compartidaTxt = c.salida === 'compartida'
+      ? 'Es tu parte de la guianza de una salida con otros visitantes. '
+      : `Tarifa de ${fmt(T.guianza)} por guía${c.guias > 1 ? ` × ${c.guias} guías` : ''}: cada guía acompaña hasta ${T.maxPorGuia} personas y, desde la persona ${T.maxPorGuia + 1}, el parque exige un guía adicional. `;
     h += pago(tituloGuianza, g.externo ? 'agencia aliada' : `${esc(g.organizacion)}, sin intermediarios`, c.guianza,
       compartidaTxt + (g.externo
         ? `Paga el acompañamiento de ${esc(g.nombre)}, ${fem(g, 'guía externo autorizado', 'guía externa autorizada')} por Parques, durante todo el recorrido.`
@@ -297,7 +352,7 @@
           </div>
           <div class="buscador" id="buscador">
             <h2 class="h" style="font-size:20px">Consulta disponibilidad</h2>
-            <label class="campo">Área protegida<select><option>${esc(CFG.areaProtegida)}</option></select></label>
+            <div class="campo"><span>Área protegida</span><div class="valor-fijo">${esc(CFG.areaProtegida)}</div></div>
             <div class="buscador-fila">
               <label class="campo" style="flex:1 1 170px">Fecha de visita<select data-action="fecha" data-k="fecha-home">${opcionesFecha()}</select></label>
               <div class="campo" style="flex:1 1 150px"><span id="lbl-personas">Personas</span>
@@ -340,7 +395,7 @@
                 <h3>${esc(r.nombre)}</h3>
                 <div class="muted" style="font-size:14px">${esc(r.sector)} · ${esc(r.municipio)}${r.puntoControl ? ' · ' + esc(r.puntoControl.nombre) : ''}</div>
                 <div class="datos"><span>${esc(r.dificultad)}</span><span>${esc(r.tiempo)}</span><span>${esc(r.distancia)}</span></div>
-                <div class="pie-tarjeta">${esc(r.guiasTexto)}</div>
+                <div class="pie-tarjeta pie-con-enlace"><span>${esc(r.guiasTexto)}</span><span class="enlace-flecha" aria-hidden="true">Ver ruta →</span></div>
               </div>
             </button>`;
           }).join('') || '<p class="muted">No hay rutas con esa dificultad.</p>'}
@@ -352,16 +407,14 @@
         <p class="muted" style="margin:6px 0 24px;max-width:680px;line-height:1.5">Actividades más allá del sendero, guiadas por quienes han vivido el páramo toda la vida. Cada comunidad decide qué saberes comparte, y Parques valida que sean compatibles con el hábitat del oso.</p>
         <div class="rejilla-4">
           ${CFG.experiencias.map((x, i) => {
-            const clic = x.ruta && !x.nueva;
-            const tag = clic ? `button data-action="ruta" data-id="${esc(x.ruta)}" data-k="exp-${i}"` : 'div';
-            return `<${tag} class="tarjeta tarjeta-exp">
+            return `<button class="tarjeta tarjeta-exp" data-action="experiencia" data-id="${esc(x.id)}" data-k="exp-${i}">
               <div class="foto">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}<span class="insignia ${x.nueva ? 'aviso' : 'ok'}">${x.nueva ? 'Nueva · en evaluación' : 'En inventario'}</span></div>
               <div class="cuerpo">
                 <h3>${esc(x.titulo)}</h3>
                 <div class="small" style="color:var(--texto3)">${esc(x.quien)}</div>
-                <div class="pie-tarjeta">${esc(x.lugar)} · ${esc(x.tiempo)}${x.nueva ? ' · aún no se puede reservar' : ''}</div>
+                <div class="pie-tarjeta pie-con-enlace"><span>${esc(x.lugar)} · ${esc(x.tiempo)}</span><span class="enlace-flecha" aria-hidden="true">Ver detalle →</span></div>
               </div>
-            </${clic ? 'button' : 'div'}>`;
+            </button>`;
           }).join('')}
         </div>
       </section>
@@ -414,6 +467,7 @@
             <img src="${esc(r.img)}" alt="${esc(r.imgAlt || '')}" style="object-position:${esc(r.imgPos || 'center')}">
             <div><h1>${esc(r.nombre)}</h1><p>Sector ${esc(r.sector)} · ${esc(r.municipio)}${r.puntoControl ? ` · ${esc(r.puntoControl.nombre)}, ${esc(r.puntoControl.altura)}` : ''}</p></div>
           </div>
+          ${galeriaRuta(r)}
           ${!reservable ? `<div class="alerta aviso"><b>${r.estado === 'suspendida' ? 'Ruta suspendida por Parques.' : 'Sin cupos para esta fecha.'}</b> ${r.estado === 'suspendida' ? 'No se reciben reservas por ahora.' : 'Prueba con otra fecha u otra ruta.'}</div>` : ''}
           <div class="rejilla-4 datos-ruta">
             <div class="tarjeta dato"><div class="dato-k">DIFICULTAD</div><div class="h dato-v">${esc(r.dificultad)}</div></div>
@@ -451,11 +505,12 @@
                   <button class="btn ${on ? 'btn-primario' : 'btn-borde'}" data-action="guia" data-id="${esc(x.id)}" data-k="guia-${esc(x.id)}" aria-pressed="${on}">${on ? 'Elegido' : 'Elegir'}<span class="sr-only"> a ${esc(x.nombre)}</span></button>
                   <div class="guia-extra">
                     ${calificaciones(x)}
-                    ${coms.length ? `<button class="btn-texto guia-ver" data-action="comentarios" data-id="${esc(x.id)}" data-k="coms-${esc(x.id)}" aria-expanded="${abierto}" aria-controls="coms-${esc(x.id)}">${abierto ? 'Ocultar comentarios' : `Ver comentarios (${coms.length})`}</button>` : ''}
-                    ${abierto ? `<ul class="comentarios" id="coms-${esc(x.id)}">${coms.map((c) => `<li>
+                    ${coms.length ? `<div class="comentarios-titulo">Lo que dicen los visitantes</div>
+                    <ul class="comentarios" id="coms-${esc(x.id)}">${(abierto ? coms : coms.slice(0, 1)).map((c) => `<li>
+                      <p>“${esc(c.texto)}”</p>
                       <div class="comentario-cab"><b>${esc(c.autor)}</b><span class="muted">· ${esc(c.ciudad)} · ${esc(c.fecha)}</span></div>
-                      <p>${esc(c.texto)}</p>
-                    </li>`).join('')}</ul>` : ''}
+                    </li>`).join('')}</ul>
+                    ${coms.length > 1 ? `<button class="btn btn-borde btn-chico guia-ver" data-action="comentarios" data-id="${esc(x.id)}" data-k="coms-${esc(x.id)}" aria-expanded="${abierto}" aria-controls="coms-${esc(x.id)}">${abierto ? 'Ver menos comentarios' : `Ver los ${coms.length} comentarios`}</button>` : ''}` : ''}
                     <div class="guia-servicios">${x.servicios} ${x.servicios === 1 ? 'servicio' : 'servicios'} este mes</div>
                   </div>
                 </div>`;
@@ -482,7 +537,8 @@
           </div>
         </aside>
       </div>
-    </main>`;
+    </main>
+    ${visorFoto(r)}`;
   }
 
   // ---------- Pantalla: reserva ----------
@@ -530,7 +586,7 @@
                 </div>
               </div>`).join('')}
             </div>
-            <div style="border-top:1px solid var(--linea);padding-top:14px;font-size:14px;color:var(--texto3);line-height:1.5"><b>${c.totalPersonas} ${c.totalPersonas === 1 ? 'persona' : 'personas'}</b> · máximo ${T.maxPorGuia} por guía: ${c.guias === 1 ? 'un guía alcanza' : c.guias + ' guías, se asignan por turno'}</div>
+            <div style="border-top:1px solid var(--linea);padding-top:14px;font-size:14px;color:var(--texto3);line-height:1.5"><b>${c.totalPersonas} ${c.totalPersonas === 1 ? 'persona' : 'personas'}</b> · ${c.guias === 1 ? `un guía alcanza (máximo ${T.maxPorGuia} personas por guía)` : `el parque exige un guía por cada ${T.maxPorGuia} personas: tu grupo necesita <b>${c.guias} guías</b>${c.salida === 'privada' ? ` y la guianza es de ${fmt(c.guianza)}` : ''}`}.</div>
             ${exceso ? `<div class="alerta aviso" style="margin-top:12px">Solo quedan ${r.cupos} cupos en esta ruta para la fecha elegida.</div>` : ''}
           </section>
           ${seccionSalida(r, c)}
@@ -550,6 +606,7 @@
               <button type="button" class="btn btn-borde" data-action="cambiar-guia" data-k="cambiar-guia">Cambiar guía</button>
             </div>
             <p style="font-size:14px;line-height:1.5;color:var(--texto3);margin:12px 0 0">${g.externo ? `${fem(g, 'Guía externo autorizado', 'Guía externa autorizada')} por Parques dentro del 20 % de cupo para guías externos.${T.recargoPct > 0 ? ` Se suma un recargo del ${T.recargoPct} % sobre la tarifa de guianza, que se registra aparte para conservación.` : ''}` : `${fem(g, 'Guía comunitario', 'Guía comunitaria')} con certificación de ecoturismo comunitario. El pago llega directo a la organización, sin intermediarios.`}</p>
+            ${c.guias > 1 ? `<div class="alerta aviso" style="margin-top:12px">Tu grupo de ${c.totalPersonas} personas necesita <b>${c.guias} guías</b>, porque el parque exige un guía por cada ${T.maxPorGuia} personas. ${esc(g.nombre)} lidera el recorrido y se ${c.guias - 1 === 1 ? 'suma el siguiente guía' : 'suman los siguientes guías'} en turno disponible${c.guias - 1 === 1 ? '' : 's'}.</div>` : ''}
             ${politicaGuia()}
           </section>
           <section class="tarjeta form-seccion">
@@ -558,6 +615,7 @@
               <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 22px"><circle cx="11" cy="11" r="10" fill="#14532D"/><path d="M6 11.5 L9.5 15 L16 7.5" fill="none" stroke="#DDEFE3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div><b>Incluida en tu pago.</b> Se emite automáticamente para ${c.totalPersonas === 1 ? 'la persona' : `las ${c.totalPersonas} personas`} con una aseguradora aliada y llega a tu correo junto con la confirmación. No tienes que elegirla ni subir nada.</div>
             </div>
+            ${detallePoliza('reserva')}
             <label class="check" style="margin-top:18px"><input type="checkbox" data-check="acepta" data-k="acepta"${state.acepta ? ' checked' : ''}>Acepto las condiciones de ingreso: no plásticos de un solo uso, 20 m de distancia al oso andino, no salir de los senderos.</label>
             ${CFG.pedirDatosResponsable ? `<label class="check" style="margin-top:12px"><input type="checkbox" data-check="autoriza" data-k="autoriza"${state.autoriza ? ' checked' : ''}>Autorizo el tratamiento de mis datos personales (Ley 1581 de 2012) solo para gestionar esta reserva, la póliza y el ingreso al área protegida.</label>` : ''}
           </section>
@@ -577,6 +635,40 @@
         </aside>
       </div>
     </main>`;
+  }
+
+  // ---------- Pantalla: experiencia ----------
+  function vistaExperiencia() {
+    const x = expActual();
+    const r = x.ruta && CFG.rutas.find((y) => y.id === x.ruta);
+    const reservable = !x.nueva && r && rutaReservable(r);
+    let accion;
+    if (x.nueva) accion = `<div class="alerta aviso"><b>Nueva · en evaluación.</b> La comunidad la propuso y Parques está revisando que sea compatible con el hábitat del oso. Todavía no se puede reservar.</div>`;
+    else if (reservable) accion = `<button class="btn btn-primario" data-action="ruta" data-id="${esc(r.id)}" data-k="exp-reservar">Reservar en ${esc(r.nombre)}</button>
+      <p class="small muted" style="margin:8px 0 0">Se reserva junto con el ingreso a la ruta. Al elegir tu guía, busca a quienes tienen esta especialidad.</p>`;
+    else if (r) accion = `<div class="alerta apagado">La ruta ${esc(r.nombre)} no tiene cupos para la fecha elegida. Prueba con otra fecha.</div>`;
+    else accion = `<div class="alerta apagado">Esta experiencia se reserva por teléfono o correo: ${esc(CFG.contacto.celular)} · <a href="mailto:${esc(CFG.contacto.correo)}">${esc(CFG.contacto.correo)}</a></div>`;
+    return `${encabezado('ruta')}
+    <main class="wrap principal" style="max-width:860px">
+      <nav class="miga" aria-label="Ruta de navegación"><button class="btn-texto" style="text-decoration:none" data-action="inicio-experiencias">Experiencias</button> / ${esc(x.titulo)}</nav>
+      <div class="portada-ruta" style="margin-top:16px">
+        ${x.img ? `<img src="${esc(x.img)}" alt="">` : ''}
+        <div><h1>${esc(x.titulo)}</h1><p>${esc(x.lugar)} · ${esc(x.tiempo)}</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;margin-top:20px">
+        <div><span class="insignia-texto ${x.nueva ? 'aviso' : 'ok'}">${x.nueva ? 'Nueva · en evaluación' : 'En inventario oficial'}</span></div>
+        <section class="tarjeta bloque">
+          <h2>De qué se trata</h2>
+          <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--texto3)">${esc(x.descripcion || x.quien)}</p>
+          <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--texto3)"><b>Quién la guía:</b> ${esc(x.quien)}</p>
+          ${r ? `<p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--texto3)"><b>Dónde:</b> ${esc(r.nombre)} · sector ${esc(r.sector)}</p>` : ''}
+        </section>
+        ${x.incluye && x.incluye.length ? `<section class="tarjeta bloque"><h2>Qué incluye</h2><ul>${x.incluye.map((y) => `<li>${esc(y)}</li>`).join('')}</ul>${CFG.mostrarAvisoEjemplo ? '<p class="small muted" style="margin:8px 0 0">Detalle de ejemplo, por confirmar con la comunidad.</p>' : ''}</section>` : ''}
+        ${x.tenEnCuenta ? `<div class="alerta aviso"><b>Ten en cuenta:</b> ${esc(x.tenEnCuenta)}</div>` : ''}
+        <div>${accion}</div>
+      </div>
+    </main>
+    ${pie()}`;
   }
 
   // ---------- Pantalla: confirmación ----------
@@ -626,7 +718,8 @@
       <div class="conf-cols">
         <section class="tarjeta bloque">
           <h2 style="font-size:19px">Llévalo al puesto de control</h2>
-          <ul><li>Esta confirmación</li><li>Comprobante de pago, digital o impreso</li><li>Tu póliza de accidentes y rescate (incluida en el pago)</li><li>A tu guía, que te acompaña todo el recorrido</li></ul>
+          <ul><li>Esta confirmación</li><li>Comprobante de pago, digital o impreso</li><li>Tu póliza de accidentes y rescate (incluida en el pago; llega a tu correo)</li><li>A tu guía, que te acompaña todo el recorrido</li></ul>
+          ${detallePoliza('conf')}
         </section>
         <section class="tarjeta bloque">
           <h2 style="font-size:19px">Inducción e ingreso</h2>
@@ -754,14 +847,17 @@
     else if (state.step === 'reserva') html = vistaReserva();
     else if (state.step === 'conf' && state.conf) html = vistaConfirmacion();
     else if (state.step === 'encuesta') html = vistaEncuesta();
+    else if (state.step === 'experiencia' && expActual()) html = vistaExperiencia();
     else html = vistaInicio();
     raiz.innerHTML = html;
-    const titulos = { home: 'Reserva tu ruta en el ' + CFG.areaProtegida, ruta: rutaActual().nombre, reserva: 'Completa tu reserva', conf: 'Confirmación', encuesta: 'Encuesta del piloto' };
+    const titulos = { home: 'Reserva tu ruta en el ' + CFG.areaProtegida, ruta: rutaActual().nombre, reserva: 'Completa tu reserva', conf: 'Confirmación', encuesta: 'Encuesta del piloto', experiencia: expActual() ? expActual().titulo : '' };
     document.title = 'Guías del Oso Andino · ' + (titulos[state.step] || titulos.home);
     if (foco) {
       const el = raiz.querySelector(`[data-k="${CSS.escape(foco)}"]`);
       if (el && !el.disabled) el.focus({ preventScroll: true });
     }
+    const visor = raiz.querySelector('.visor');
+    if (visor && !visor.contains(document.activeElement)) visor.querySelector('[data-k="cerrar-foto"]').focus({ preventScroll: true });
     if (state.step !== ultimoStep || scrollPendiente) {
       ultimoStep = state.step;
       const destino = scrollPendiente && document.getElementById(scrollPendiente);
@@ -836,6 +932,11 @@
         return ir('encuesta', { enc, encOk: null, encErrores: [] });
       }
       case 'volver-conf': return ir('conf');
+      case 'experiencia': return ir('experiencia', { exp: el.dataset.id });
+      case 'inicio-experiencias': scrollPendiente = 'experiencias'; return ir('home');
+      case 'foto': return setState({ foto: Number(el.dataset.i) });
+      case 'cerrar-foto': return setState({ foto: null });
+      case 'poliza': return setState({ polizaAbierta: !state.polizaAbierta });
       case 'enviar-encuesta': return enviarEncuesta();
       case 'otra-encuesta': return setState({ encOk: null, encErrores: [], enc: encVacia() });
       case 'inicio': return ir('home');
@@ -848,7 +949,7 @@
         if (state.verTodos) scrollPendiente = 'tit-guias';
         return setState({ verTodos: !state.verTodos });
       }
-      case 'ruta': return ir('ruta', { ruta: el.dataset.id });
+      case 'ruta': return ir('ruta', { ruta: el.dataset.id, foto: null });
       case 'guia': return setState({ sel: el.dataset.id });
       case 'info': {
         const id = el.dataset.id;
@@ -898,6 +999,23 @@
   });
 
   raiz.addEventListener('submit', (ev) => ev.preventDefault());
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && state.foto !== null && state.foto !== undefined) setState({ foto: null });
+  });
+
+  // Botón flotante para volver arriba en páginas largas.
+  const arriba = document.getElementById('arriba');
+  if (arriba) {
+    const mostrar = () => { arriba.hidden = window.scrollY < 600; };
+    window.addEventListener('scroll', mostrar, { passive: true });
+    arriba.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const destino = raiz.querySelector('h1, .marca');
+      if (destino) { destino.setAttribute('tabindex', '-1'); destino.focus({ preventScroll: true }); }
+    });
+    mostrar();
+  }
 
   const h = leerHash();
   if (h.step === 'reserva' && !rutaReservable(rutaActual())) h.step = 'home';

@@ -53,6 +53,13 @@ test('grupos de más de 10 personas usan varios guías', () => {
   assert.strictEqual(calcular(T, [0, 10, 0, 0], 0, false).guias, 1);
 });
 
+test('la guianza es por guía: desde la persona 11 se cobra un guía adicional', () => {
+  const T2 = { ...T, guianza: 120000, guianzaPorGuia: true, maxPorGuia: 10 };
+  assert.strictEqual(calcular(T2, [0, 10, 0, 0], 0, false).guianza, 120000);
+  assert.strictEqual(calcular(T2, [0, 11, 0, 0], 0, false).guianza, 240000);
+  assert.strictEqual(calcular(T2, [0, 21, 0, 0], 0, false).guianza, 360000);
+});
+
 test('vehículo y exentos', () => {
   const c = calcular(T, [1, 1, 1, 1], 1, false);
   assert.strictEqual(c.ingreso, 24500 + 29000 + 78500);
